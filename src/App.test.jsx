@@ -15,14 +15,34 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+// The back arrow at the top of a district and the first tab in the bar are
+// both called "Home" — they go to the same place — so a query for one has to
+// be scoped. `main` is App's own landmark (App.jsx:102) and holds everything
+// except the bar.
+// By selector rather than by role: getByRole("main") sends
+// testing-library through its implicit-role walk, which clones every node,
+// and jsdom throws on one of the `background` shorthands the city surfaces
+// set while parsing the clone's style attribute. Same element either way.
+const inMain = () => within(document.querySelector("main"));
+
+// A back link carries a district's English name alone — "Home", "Words",
+// "Review" — and three of those are also tab labels, with the bar on screen
+// at the same time. So a back link is always resolved inside `main`, which
+// holds everything except the bar.
+const backLink = (name) => inMain().getByRole("button", { name });
+const homeLink = () => backLink("Home");
+
 describe("App", () => {
   it("opens on the city, with every district that ships drawn on it", () => {
     render(<App />);
     expect(screen.getByText("Italiano")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
 
-    for (const { name } of DISTRICTS) {
-      expect(screen.getByRole("button", { name: new RegExp(name) })).toBeInTheDocument();
+    // Both names, in order, on every tile. A district matched on its
+    // English noun alone would also match its tab, and — worse — would keep
+    // passing with the Italian subtitle deleted.
+    for (const { name, italian } of DISTRICTS) {
+      expect(screen.getByRole("button", { name: new RegExp(`${name}\\s+${italian}`) }), name).toBeInTheDocument();
     }
   });
 
@@ -35,21 +55,24 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByRole("button", { name: /L'Officina/ })).toHaveTextContent(`0 / ${TOTAL_WORDS}`);
+    expect(screen.getByRole("button", { name: /Words\s+L'Officina/ })).toHaveTextContent(`0 / ${TOTAL_WORDS}`);
 
     // Two doors deep now: the district opens the workshop, and the workshop
     // opens the deck. Coming back out has to pass through both.
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
+    await user.click(screen.getByRole("button", { name: /Words\s+L'Officina/ }));
     await user.click(screen.getByRole("button", { name: /Vocabulary/ }));
     await user.click(screen.getAllByRole("button", { name: "Cards" })[0]);
     await user.click(screen.getByText("Tap to reveal translation"));
     await user.click(screen.getByRole("button", { name: /I knew it/ }));
 
     await user.click(screen.getByRole("button", { name: "Back" }));
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
-    await user.click(screen.getByRole("button", { name: /La Città/ }));
+    // The deck's back link, which is the hub's English name alone — a back
+    // link is one inline line and takes no subtitle. Not the tile: the map is
+    // two screens behind us here.
+    await user.click(backLink("Words"));
+    await user.click(homeLink());
 
-    expect(screen.getByRole("button", { name: /L'Officina/ })).toHaveTextContent(`1 / ${TOTAL_WORDS}`);
+    expect(screen.getByRole("button", { name: /Words\s+L'Officina/ })).toHaveTextContent(`1 / ${TOTAL_WORDS}`);
   });
 
   // Review is a route rather than a MODULES entry, so nothing else covers
@@ -64,39 +87,40 @@ describe("App", () => {
     );
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /La Piazza/ }));
-    expect(screen.getByRole("heading", { name: "La Piazza" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Review\s+La Piazza/ }));
+    expect(screen.getByRole("heading", { name: "Review La Piazza" })).toBeInTheDocument();
 
     // The district is a landing rather than a straight jump into a session,
     // so the route has to reach the round through it.
     await user.click(screen.getByRole("button", { name: /Start the round/ }));
     expect(screen.getByText("A1 · Vocabulary")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /La Piazza/ }));
-    await user.click(screen.getByRole("button", { name: /La Città/ }));
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
+    // The round's back link, which carries the district's English name alone.
+    await user.click(backLink("Review"));
+    await user.click(homeLink());
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
   });
 
   it("opens the workshop from L'Officina and returns to the city", async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Words\s+L'Officina/ }));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /La Città/ }));
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
+    await user.click(homeLink());
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
   });
 
   it("opens grammar from Il Cantiere and returns to the city", async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /Il Cantiere/ }));
+    await user.click(screen.getByRole("button", { name: /Grammar\s+Il Cantiere/ }));
     expect(screen.getByText("Regole in tasca")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /All modules/ }));
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
   });
 
   // Il Mercato became a hub, so this is now two doors deep, exactly like
@@ -108,17 +132,17 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
-    expect(screen.getByRole("heading", { name: "Il Mercato" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Speaking\s+Il Mercato/ }));
+    expect(screen.getByRole("heading", { name: "Speaking Il Mercato" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Dialoghi/ }));
+    await user.click(screen.getByRole("button", { name: /Dialogues\s+Dialoghi/ }));
     expect(screen.getByText("Due parole")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
-    expect(screen.getByRole("heading", { name: "Il Mercato" })).toBeInTheDocument();
+    await user.click(backLink("Speaking"));
+    expect(screen.getByRole("heading", { name: "Speaking Il Mercato" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /La Città/ }));
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
+    await user.click(homeLink());
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
   });
 
   // The one cross-place jump a screen is given rather than left to the tab
@@ -130,8 +154,8 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
-    await user.click(screen.getByRole("button", { name: /Scene/ }));
+    await user.click(screen.getByRole("button", { name: /Speaking\s+Il Mercato/ }));
+    await user.click(screen.getByRole("button", { name: /Scenes\s+Le Scene/ }));
     await user.click(screen.getByRole("button", { name: new RegExp(SCENES[0].title) }));
     await user.click(screen.getByRole("button", { name: /Comincia/ }));
     await user.click(screen.getByRole("button", { name: /Ho capito/ }));
@@ -142,7 +166,7 @@ describe("App", () => {
     }
 
     await user.click(screen.getByRole("button", { name: /Open Casa/ }));
-    expect(screen.getByRole("heading", { name: "Casa" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Profile Casa" })).toBeInTheDocument();
   });
 
   // This used to assert the opposite: Il Cinema was shut on a fresh account
@@ -154,11 +178,11 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /Il Cinema/ }));
+    await user.click(screen.getByRole("button", { name: /Reading\s+Il Cinema/ }));
     expect(screen.getByText("Quattro pagine")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /All modules/ }));
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
   });
 });
 
@@ -171,20 +195,20 @@ describe("the tab bar", () => {
     render(<App />);
 
     expect(within(bar()).getAllByRole("button").map((b) => b.textContent)).toEqual(TABS.map((t) => t.label));
-    expect(currentTabs()).toEqual([tab("Città")]);
+    expect(currentTabs()).toEqual([tab("Home")]);
   });
 
   it("moves aria-current with the screen, and only ever marks one tab", async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(tab("Officina"));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
-    expect(currentTabs()).toEqual([tab("Officina")]);
+    await user.click(tab("Words"));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
+    expect(currentTabs()).toEqual([tab("Words")]);
 
-    await user.click(tab("Città"));
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
-    expect(currentTabs()).toEqual([tab("Città")]);
+    await user.click(tab("Home"));
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
+    expect(currentTabs()).toEqual([tab("Home")]);
   });
 
   // A district opened off the map is still in the city, so Città stays the
@@ -193,9 +217,9 @@ describe("the tab bar", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /Il Cantiere/ }));
+    await user.click(screen.getByRole("button", { name: /Grammar\s+Il Cantiere/ }));
     expect(screen.getByText("Regole in tasca")).toBeInTheDocument();
-    expect(currentTabs()).toEqual([tab("Città")]);
+    expect(currentTabs()).toEqual([tab("Home")]);
   });
 
   // The lock rule, on the tab: La Piazza with nothing due is shut on the map,
@@ -205,14 +229,14 @@ describe("the tab bar", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(tab("Piazza")).not.toBeDisabled();
-    expect(tab("Piazza")).not.toHaveAttribute("aria-disabled");
+    expect(tab("Review")).not.toBeDisabled();
+    expect(tab("Review")).not.toHaveAttribute("aria-disabled");
 
-    await user.click(tab("Piazza"));
-    expect(screen.getByRole("heading", { name: "La Piazza" })).toBeInTheDocument();
+    await user.click(tab("Review"));
+    expect(screen.getByRole("heading", { name: "Review La Piazza" })).toBeInTheDocument();
     expect(screen.getByText("Nothing due")).toBeInTheDocument();
     expect(screen.getByText(/the first ones come back/)).toBeInTheDocument();
-    expect(currentTabs()).toEqual([tab("Piazza")]);
+    expect(currentTabs()).toEqual([tab("Review")]);
   });
 
   // Mid-session the bar stays, and a tab leaves the session. Pressing the tab
@@ -223,19 +247,19 @@ describe("the tab bar", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(tab("Officina"));
+    await user.click(tab("Words"));
     await user.click(screen.getByRole("button", { name: /Vocabulary/ }));
     await user.click(screen.getAllByRole("button", { name: "Cards" })[0]);
     expect(screen.getByText("Tap to reveal translation")).toBeInTheDocument();
     expect(bar()).toBeInTheDocument();
 
-    await user.click(tab("Officina"));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    await user.click(tab("Words"));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Vocabulary/ }));
     await user.click(screen.getAllByRole("button", { name: "Cards" })[0]);
-    await user.click(tab("Città"));
-    expect(screen.getByRole("heading", { name: "La Città" })).toBeInTheDocument();
+    await user.click(tab("Home"));
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
     expect(screen.queryByText("Tap to reveal translation")).not.toBeInTheDocument();
   });
 
@@ -245,8 +269,8 @@ describe("the tab bar", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(tab("Officina"));
-    expect(tab("Officina")).toHaveFocus();
+    await user.click(tab("Words"));
+    expect(tab("Words")).toHaveFocus();
   });
 });
 
@@ -256,7 +280,7 @@ describe("the tab bar", () => {
 // A module added to MODULES without a way in fails the first assertion.
 describe("every module is reachable without a menu", () => {
   const OFFICINA = (bench) => async (user) => {
-    await user.click(within(screen.getByRole("navigation", { name: "Sections" })).getByRole("button", { name: "Officina" }));
+    await user.click(within(screen.getByRole("navigation", { name: "Sections" })).getByRole("button", { name: "Words" }));
     await user.click(screen.getByRole("button", { name: bench }));
   };
   const MAP = (district) => async (user) => {
@@ -266,20 +290,20 @@ describe("every module is reachable without a menu", () => {
   // L'Officina's benches are. It is reached off the map rather than off a tab,
   // because the market has no tab of its own.
   const MERCATO = (stall) => async (user) => {
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
+    await user.click(screen.getByRole("button", { name: /Speaking\s+Il Mercato/ }));
     await user.click(screen.getByRole("button", { name: stall }));
   };
 
   const ROUTES = {
     vocab: [OFFICINA(/Vocabulary/), () => screen.getByText("Parole in viaggio")],
-    grammar: [MAP(/Il Cantiere/), () => screen.getByText("Regole in tasca")],
-    conversations: [MERCATO(/Dialoghi/), () => screen.getByText("Due parole")],
-    scenes: [MERCATO(/Scene/), () => screen.getByRole("heading", { name: "Le Scene" })],
-    stories: [MAP(/Il Cinema/), () => screen.getByText("Quattro pagine")],
-    mappe: [OFFICINA(/Mappatura delle parole/), () => screen.getByRole("heading", { name: "Mappatura delle parole" })],
-    riserva: [OFFICINA(/La Riserva/), () => screen.getByRole("heading", { name: "La Riserva" })],
-    articoli: [OFFICINA(/Gli Articoli/), () => screen.getByRole("heading", { name: "Gli Articoli" })],
-    "falsi-amici": [OFFICINA(/Falsi Amici/), () => screen.getByRole("heading", { name: "Falsi Amici" })],
+    grammar: [MAP(/Grammar\s+Il Cantiere/), () => screen.getByText("Regole in tasca")],
+    conversations: [MERCATO(/Dialogues\s+Dialoghi/), () => screen.getByText("Due parole")],
+    scenes: [MERCATO(/Scenes\s+Le Scene/), () => screen.getByRole("heading", { name: "Scenes Le Scene" })],
+    stories: [MAP(/Reading\s+Il Cinema/), () => screen.getByText("Quattro pagine")],
+    mappe: [OFFICINA(/Word patterns\s+Mappatura delle parole/), () => screen.getByRole("heading", { name: "Word patterns Mappatura delle parole" })],
+    riserva: [OFFICINA(/Word list\s+La Riserva/), () => screen.getByRole("heading", { name: "Word list La Riserva" })],
+    articoli: [OFFICINA(/Articles\s+Gli Articoli/), () => screen.getByRole("heading", { name: "Articles Gli Articoli" })],
+    "falsi-amici": [OFFICINA(/False friends\s+Falsi Amici/), () => screen.getByRole("heading", { name: "False friends Falsi Amici" })],
   };
 
   it("has a route for every module in the registry", () => {

@@ -6,6 +6,7 @@ import { districtById } from "../../shared/districts.js";
 import ConversationsModule from "../conversations/ConversationsModule.jsx";
 import ScenesModule from "../scene/ScenesModule.jsx";
 import { STALLS } from "./stalls.js";
+import { ItalianSubtitle, StationName } from "../../shared/PlaceName.jsx";
 
 // Il Mercato — the market, and the front door on the district that used to
 // route straight at the conversations module (design/02-la-citta.html, the
@@ -36,11 +37,13 @@ const MONO = "'IBM Plex Mono', monospace";
 const SERIF = "'Fraunces', serif";
 const SANS = "'Inter', sans-serif";
 
-// One spelling of the name, shared with the tile on the map — a screen and the
-// door to it should not disagree about the article.
-const NAME = districtById("mercato").name;
+// One spelling of both names, shared with the tile on the map — a screen and
+// the door to it should not disagree about either the noun or the article.
+const DISTRICT = districtById("mercato");
 
-const EXIT_LABEL = <span lang="it">{NAME}</span>;
+// English alone, for the reason OfficinaModule's own EXIT_LABEL states: a
+// back link is one inline line, and the Italian is on the heading it lands on.
+const EXIT_LABEL = DISTRICT.name;
 
 function Eyebrow({ children, style }) {
   return (
@@ -92,14 +95,16 @@ function Stall({ stall, progress, onOpen }) {
         </Eyebrow>
       </span>
 
-      <span
-        lang={stall.lang}
-        style={{ display: "block", fontFamily: SERIF, fontSize: 21, fontWeight: 600, margin: "8px 0 6px", lineHeight: 1.2 }}
-      >
-        {stall.name}
+      {/* English name, Italian under it, both in the one ink CITY_ACCENTS
+          pairs with this fill — see shared/PlaceName.jsx on why the colour
+          is handed over rather than inherited. */}
+      <span style={{ display: "block", marginTop: 8 }}>
+        <StationName station={stall} color={paint.ink} />
       </span>
 
-      <span style={{ display: "block", fontFamily: SANS, fontSize: 13, lineHeight: 1.5, opacity: 0.92 }}>{stall.blurb}</span>
+      <span style={{ display: "block", fontFamily: SANS, fontSize: 13, lineHeight: 1.5, marginTop: 6, opacity: 0.92 }}>
+        {stall.blurb}
+      </span>
     </button>
   );
 }
@@ -122,15 +127,18 @@ function MercatoHome({ progress, onOpen, onExit }) {
           padding: "6px 6px 6px 0",
         }}
       >
-        <ArrowLeft size={16} aria-hidden="true" /> <span lang="it">La Citt&agrave;</span>
+        <ArrowLeft size={16} aria-hidden="true" /> Home
       </button>
 
       <div style={{ textAlign: "center", margin: "18px 0 22px" }}>
         <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
           Where you say it out loud
         </Eyebrow>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
-          {NAME}
+        <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+          {DISTRICT.name}
+          <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+            {DISTRICT.italian}
+          </ItalianSubtitle>
         </h1>
         {/* The district's Italian line, glossed underneath — the learner is a
             beginner, and an untranslated subtitle is decoration rather than

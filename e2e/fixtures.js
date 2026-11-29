@@ -163,22 +163,30 @@ export { expect };
 // ---------------------------------------------------------------------------
 
 // The city map, which is the app's front screen and the only entry point.
+//
+// The heading is two lines — the English noun and the Italian name under it
+// (shared/districts.js states the rule) — and both are inside the <h1>, so
+// its accessible name is the pair. Asserting the pair rather than "Home"
+// alone is deliberate: every browser spec comes through here, which makes it
+// the cheapest place in the suite to notice an Italian subtitle going missing.
 export async function openCity(page) {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "La Città" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Home\s+La Città/ })).toBeVisible();
 }
 
-// Press one of the four tab-bar tabs. The bar is a <nav aria-label="Sections">
-// holding four plain <button>s (shared/TabBar.jsx) — no tab/tablist roles, so
-// these are buttons by role, not tabs.
+// Press one of the four tab-bar tabs: Home, Words, Review or Profile. The bar
+// is a <nav aria-label="Sections"> holding four plain <button>s
+// (shared/TabBar.jsx) — no tab/tablist roles, so these are buttons by role,
+// not tabs — and it is the one surface that takes the English name alone.
 export async function pressTab(page, name) {
   await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name }).click();
 }
 
 // A district tile on the map. The tile is a SINGLE button wrapping the whole
-// card (Dashboard.jsx:224), so its accessible name concatenates every text
-// node inside it — "Il Cantiere 0 / 160 drills". Hence a regex, never an
-// exact string: the counts move as soon as anything is answered.
+// card (Dashboard.jsx), so its accessible name concatenates every text node
+// inside it — "Grammar Il Cantiere 0 / 160 drills": the English noun, the
+// Italian name under it, then the count. Hence a regex, never an exact
+// string: the counts move as soon as anything is answered.
 export async function openDistrict(page, namePattern) {
   await page.getByRole("button", { name: namePattern }).click();
 }

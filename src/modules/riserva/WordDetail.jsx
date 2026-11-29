@@ -190,7 +190,7 @@ export default function WordDetail({ entry, state, box, progress, onBack }) {
         }}
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        La Riserva
+        Word list
       </button>
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0 10px" }}>

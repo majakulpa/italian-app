@@ -39,9 +39,9 @@ function painted(page) {
 test.describe("Casa", () => {
   test("opens on the settings screen", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Casa");
+    await pressTab(page, "Profile");
 
-    await expect(page.getByRole("heading", { level: 1, name: "Casa" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Profile\s+Casa/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Settings" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Lo Stadio/ })).toBeVisible();
   });
@@ -104,7 +104,7 @@ test.describe("Casa", () => {
     const secondName = startsDark ? "Switch to dark mode" : "Switch to light mode";
 
     await openCity(page);
-    await pressTab(page, "Casa");
+    await pressTab(page, "Profile");
 
     // No stored preference, so useThemeMode.js:10 DELETES
     // document.documentElement.dataset.theme and the @media block governs.
@@ -150,7 +150,7 @@ test.describe("Casa", () => {
     // unrelated invariant and only passed because both headings happen to use
     // TOKENS.ink. `painted()` reads the first h1 on the page, so the screen
     // has to be the same on both sides or the test means nothing.
-    await pressTab(page, "Casa");
+    await pressTab(page, "Profile");
 
     // Still no stored choice at this point, so the media query is what is
     // painting — which is the thing the explicit palette has to match.

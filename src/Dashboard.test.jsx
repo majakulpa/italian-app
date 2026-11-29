@@ -64,7 +64,11 @@ function seedSolid(key) {
   return progress;
 }
 
-const district = (name) => screen.getByRole("button", { name: new RegExp(name) });
+// A tile is one button wrapping the whole card, so its accessible name is
+// its English noun, its Italian name and its count, in that order. Callers
+// pass a pattern naming both names: matching on "Words" alone would also
+// match the Words tab, and would keep passing with the subtitle deleted.
+const district = (pattern) => screen.getByRole("button", { name: pattern });
 
 beforeEach(() => {
   localStorage.clear();
@@ -127,8 +131,11 @@ describe("the map", () => {
   it("draws every district as a button", () => {
     render(<Dashboard onSelect={() => {}} />);
 
-    for (const { name } of DISTRICTS) {
-      expect(district(name)).toBeInTheDocument();
+    // Both names on every tile, in order. Dashboard has no tab bar under it,
+    // so the English noun alone would resolve here — and would go on
+    // resolving with the Italian subtitle gone, which is the point.
+    for (const { name, italian } of DISTRICTS) {
+      expect(district(new RegExp(`${name}\\s+${italian}`)), name).toBeInTheDocument();
     }
   });
 
@@ -139,22 +146,22 @@ describe("the map", () => {
     render(<Dashboard onSelect={() => {}} />);
 
     const map = screen.getByRole("img");
-    expect(map).toHaveAccessibleName("La Città");
-    expect(map).toHaveAccessibleDescription(/L'Officina to La Piazza/);
-    expect(map).toHaveAccessibleDescription(/La Piazza to Il Cinema/);
+    expect(map).toHaveAccessibleName("The city map");
+    expect(map).toHaveAccessibleDescription(/Words to Review/);
+    expect(map).toHaveAccessibleDescription(/Review to Reading/);
   });
 
   it("shows an open district its real count, not a percentage", () => {
     render(<Dashboard onSelect={() => {}} />);
-    expect(district("L'Officina")).toHaveTextContent(`0 / ${TOTAL_WORDS} words`);
+    expect(district(/Words\s+L'Officina/)).toHaveTextContent(`0 / ${TOTAL_WORDS} words`);
   });
 
   it("counts a known word on L'Officina's tile only", () => {
     seed({ [A1_WORD]: "known" });
     render(<Dashboard onSelect={() => {}} />);
 
-    expect(district("L'Officina")).toHaveTextContent(`1 / ${TOTAL_WORDS} words`);
-    expect(district("Il Cinema")).not.toHaveTextContent("1 /");
+    expect(district(/Words\s+L'Officina/)).toHaveTextContent(`1 / ${TOTAL_WORDS} words`);
+    expect(district(/Reading\s+Il Cinema/)).not.toHaveTextContent("1 /");
   });
 
   // A finished district swaps its icon for a tick. The tick is decorative —
@@ -167,11 +174,11 @@ describe("the map", () => {
     seed(Object.fromEntries(total.map((unit) => [unit.key, mod.doneStatus])));
 
     const { container } = render(<Dashboard onSelect={() => {}} />);
-    const mercato = district("Il Mercato");
+    const mercato = district(/Speaking\s+Il Mercato/);
 
     expect(mercato).toHaveTextContent(`${total.length} / ${total.length} dialogues`);
     expect(mercato.querySelector("svg.lucide-check")).not.toBeNull();
-    expect(district("L'Officina").querySelector("svg.lucide-check")).toBeNull();
+    expect(district(/Words\s+L'Officina/).querySelector("svg.lucide-check")).toBeNull();
     expect(container.querySelectorAll("svg.lucide-check")).toHaveLength(1);
   });
 
@@ -180,7 +187,7 @@ describe("the map", () => {
     const picked = [];
     render(<Dashboard onSelect={(id) => picked.push(id)} />);
 
-    await user.click(district("Il Cantiere"));
+    await user.click(district(/Grammar\s+Il Cantiere/));
     expect(picked).toEqual(["grammar"]);
   });
 
@@ -192,8 +199,8 @@ describe("the map", () => {
     seed({ [A1_WORD]: "learning" });
     render(<Dashboard onSelect={(id) => picked.push(id)} />);
 
-    expect(district("La Piazza")).toHaveTextContent("1 item");
-    await user.click(district("La Piazza"));
+    expect(district(/Review\s+La Piazza/)).toHaveTextContent("1 item");
+    await user.click(district(/Review\s+La Piazza/));
     expect(picked).toEqual(["review"]);
   });
 });
@@ -205,7 +212,7 @@ describe("a shut district", () => {
   it("says on the tile that it is locked, and how far away it is", () => {
     render(<Dashboard onSelect={() => {}} />);
 
-    const piazza = district("La Piazza");
+    const piazza = district(/Review\s+La Piazza/);
     expect(piazza).toHaveAccessibleName(/locked/);
     expect(piazza).toHaveTextContent("nothing due yet");
   });
@@ -216,7 +223,9 @@ describe("a shut district", () => {
     render(<Dashboard onSelect={() => {}} />);
 
     const shut = screen.getByRole("region", { name: /Shut for now/i });
-    expect(within(shut).getByText(/La Piazza/)).toBeInTheDocument();
+    // Both names in the note too, and only the Italian one marked.
+    expect(within(shut).getByText("Review")).toBeInTheDocument();
+    expect(within(shut).getByText("La Piazza")).toHaveAttribute("lang", "it");
     expect(shut).toHaveTextContent(/Opens the moment a word is waiting/);
     expect(shut).toHaveTextContent(/the first ones come back tomorrow/);
   });
@@ -226,7 +235,7 @@ describe("a shut district", () => {
     const picked = [];
     render(<Dashboard onSelect={(id) => picked.push(id)} />);
 
-    await user.click(district("La Piazza"));
+    await user.click(district(/Review\s+La Piazza/));
     expect(picked).toEqual([]);
   });
 
@@ -236,7 +245,7 @@ describe("a shut district", () => {
   it("stays reachable by keyboard, announced as unavailable", () => {
     render(<Dashboard onSelect={() => {}} />);
 
-    const piazza = district("La Piazza");
+    const piazza = district(/Review\s+La Piazza/);
     expect(piazza).toHaveAttribute("aria-disabled", "true");
     expect(piazza).not.toBeDisabled();
 
@@ -250,7 +259,7 @@ describe("a shut district", () => {
     const picked = [];
     render(<Dashboard onSelect={(id) => picked.push(id)} />);
 
-    const cinema = district("Il Cinema");
+    const cinema = district(/Reading\s+Il Cinema/);
     expect(cinema).not.toHaveAttribute("aria-disabled");
     await user.click(cinema);
     expect(picked).toEqual(["stories"]);
@@ -263,7 +272,7 @@ describe("a shut district", () => {
     render(<Dashboard onSelect={() => {}} />);
 
     expect(screen.queryByRole("region", { name: /Shut for now/i })).toBeNull();
-    expect(district("La Piazza")).not.toHaveAccessibleName(/locked/);
+    expect(district(/Review\s+La Piazza/)).not.toHaveAccessibleName(/locked/);
   });
 
   // A story is finished rather than drilled, so reading one must not open the
@@ -272,6 +281,6 @@ describe("a shut district", () => {
     seed({ [A1_STORY]: "done" });
     render(<Dashboard onSelect={() => {}} />);
 
-    expect(district("La Piazza")).toHaveAccessibleName(/locked/);
+    expect(district(/Review\s+La Piazza/)).toHaveAccessibleName(/locked/);
   });
 });

@@ -10,6 +10,7 @@ import SceneBrief from "./SceneBrief.jsx";
 import SceneListen from "./SceneListen.jsx";
 import SceneRehearse from "./SceneRehearse.jsx";
 import ScenePartner from "./ScenePartner.jsx";
+import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 
 // Le Scene — Il Mercato's first stall, and the four-phase shape design 02–06
 // is built around.
@@ -100,8 +101,11 @@ export default function ScenesModule({ onExit, exitLabel, onCasa, createClient }
           <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
             {SCENES.length} scenes, four phases each
           </Eyebrow>
-          <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
-            Le Scene
+          <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+            Scenes
+            <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+              Le Scene
+            </ItalianSubtitle>
           </h1>
           <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.inkSoft, margin: "8px 0 0", lineHeight: 1.55 }}>
             Not lessons. Each one names something you will be able to do at a market stall, and then gets you to the
@@ -154,7 +158,7 @@ export default function ScenesModule({ onExit, exitLabel, onCasa, createClient }
 
   return (
     <div className="citta" style={{ maxWidth: 560, margin: "0 auto", padding: "24px 20px 60px" }}>
-      <BackLink label={<span lang="it">Le Scene</span>} onClick={leave} />
+      <BackLink label="Scenes" onClick={leave} />
 
       {phase === PHASES[0] && (
         <SceneBrief scene={scene} progress={progress} headingRef={headingRef} onBegin={begin} />

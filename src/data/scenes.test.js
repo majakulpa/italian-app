@@ -114,7 +114,10 @@ describe("the scenes themselves", () => {
     // as a string, for the same reason `knownRanks` is: nothing wires scenes
     // into a district yet, so a typo here would sit undetected until the hub
     // is built and then fail somewhere else entirely.
-    const mercato = DISTRICTS.find((d) => d.name === "Il Mercato");
+    // By its Italian name, which is what the district is called; `name` is
+    // the English noun the tile leads with ("Speaking") since the city's
+    // doors started saying both.
+    const mercato = DISTRICTS.find((d) => d.italian === "Il Mercato");
     expect(mercato).toBeDefined();
     for (const scene of SCENES) expect(scene.district).toBe(mercato.id);
   });

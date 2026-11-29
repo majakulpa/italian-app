@@ -18,7 +18,7 @@ const GLOSS = new Map(GREETINGS.words.map((w) => [w.it, w.en]));
 
 async function openVocabBench(page) {
   await openCity(page);
-  await pressTab(page, "Officina");
+  await pressTab(page, "Words");
   // The bench is a single button wrapping the whole card
   // (OfficinaModule.jsx:75), so its name runs "0 / 120 words Vocabulary
   // Cards, quiz and listening, level by level. …" — substring, not exact.

@@ -31,7 +31,7 @@ const tabBar = () => screen.getByRole("navigation", { name: "Sections" });
 async function openStadio() {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(within(tabBar()).getByRole("button", { name: "Casa" }));
+  await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
   await user.click(screen.getByRole("button", { name: /Lo Stadio/ }));
   return user;
 }
@@ -43,25 +43,25 @@ describe("Lo Stadio", () => {
     const user = await openStadio();
 
     expect(screen.getByRole("heading", { level: 1, name: "Dove sei" })).toBeInTheDocument();
-    expect(within(tabBar()).getByRole("button", { name: "Casa" })).toHaveAttribute("aria-current", "page");
+    expect(within(tabBar()).getByRole("button", { name: "Profile" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Dedotto da quello che produci giusto — non da quante lezioni hai aperto.")).toHaveAttribute("lang", "it");
 
-    await user.click(screen.getByRole("button", { name: "Casa", current: false }));
-    expect(screen.getByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Profile", current: false }));
+    expect(screen.getByRole("heading", { level: 1, name: "Profile Casa" })).toBeInTheDocument();
   });
 
   // The tab is the other way out, and it lands on Casa's front screen rather
   // than leaving the ladder open.
   it("goes back to Casa's front screen when the Casa tab is pressed", async () => {
     const user = await openStadio();
-    await user.click(within(tabBar()).getByRole("button", { name: "Casa" }));
-    expect(screen.getByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument();
+    await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Profile Casa" })).toBeInTheDocument();
   });
 
   it("names the current rung on the way in", async () => {
     const state = seed({ 1: EMERGENCE_ITEMS, 2: 1 });
     render(<App />);
-    await userEvent.setup().click(within(tabBar()).getByRole("button", { name: "Casa" }));
+    await userEvent.setup().click(within(tabBar()).getByRole("button", { name: "Profile" }));
 
     expect(state.current).toBe(2);
     expect(screen.getByRole("button", { name: /Lo Stadio/ })).toHaveTextContent("Stage 2 · passato prossimo");

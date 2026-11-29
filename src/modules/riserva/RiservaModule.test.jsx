@@ -179,9 +179,9 @@ describe("La Riserva", () => {
   it("goes back the way it was opened", async () => {
     const user = userEvent.setup();
     let left = false;
-    render(<RiservaModule onExit={() => (left = true)} exitLabel="L'Officina" />);
+    render(<RiservaModule onExit={() => (left = true)} exitLabel="Words" />);
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
+    await user.click(screen.getByRole("button", { name: "Words" }));
     expect(left).toBe(true);
   });
 });

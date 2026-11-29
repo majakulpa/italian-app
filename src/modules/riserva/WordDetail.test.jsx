@@ -273,7 +273,7 @@ describe("word detail", () => {
     render(<RiservaModule onExit={() => {}} />);
     await openWord(user, FONDAMENTALE[0]);
 
-    await user.click(screen.getByRole("button", { name: /La Riserva/ }));
-    expect(screen.getByRole("heading", { name: "La Riserva" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Word list" }));
+    expect(screen.getByRole("heading", { name: "Word list La Riserva" })).toBeInTheDocument();
   });
 });

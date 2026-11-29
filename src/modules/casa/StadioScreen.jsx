@@ -52,12 +52,12 @@ export default function StadioScreen({ onExit }) {
           padding: "6px 6px 6px 0",
         }}
       >
-        <ArrowLeft size={16} aria-hidden="true" /> <span lang="it">Casa</span>
+        <ArrowLeft size={16} aria-hidden="true" /> Profile
       </button>
 
       <div style={{ textAlign: "center", margin: "18px 0 20px" }}>
-        <p lang="it" style={{ ...EYEBROW, color: TOKENS.inkSoft, letterSpacing: 3, margin: "0 0 6px" }}>
-          Lo Stadio
+        <p style={{ ...EYEBROW, color: TOKENS.inkSoft, letterSpacing: 3, margin: "0 0 6px" }}>
+          Your stage &middot; <span lang="it">Lo Stadio</span>
         </p>
         <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
           Dove sei

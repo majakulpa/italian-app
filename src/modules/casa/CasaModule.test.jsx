@@ -26,7 +26,7 @@ const longDate = (iso) =>
 async function openCasa() {
   const user = userEvent.setup();
   const utils = render(<App />);
-  await user.click(within(tabBar()).getByRole("button", { name: "Casa" }));
+  await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
   return { user, ...utils };
 }
 
@@ -34,8 +34,8 @@ describe("Casa", () => {
   it("opens from its tab, which becomes the current page", async () => {
     await openCasa();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument();
-    expect(within(tabBar()).getByRole("button", { name: "Casa" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("heading", { level: 1, name: "Profile Casa" })).toBeInTheDocument();
+    expect(within(tabBar()).getByRole("button", { name: "Profile" })).toHaveAttribute("aria-current", "page");
   });
 
   // PLAN.md's three rules for the percentage: labelled as a share of running
@@ -102,7 +102,7 @@ describe("Casa", () => {
     render(<App />);
 
     const { pct } = knowing(12);
-    await user.click(within(tabBar()).getByRole("button", { name: "Casa" }));
+    await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
 
     expect(
       within(coverageCard()).getByRole("img", { name: `Coverage from 0% on 1 Jan 2020 to ${pct}% on ${longDate(todayISO())}` }),
@@ -133,7 +133,7 @@ describe("Casa", () => {
     render(<App />);
     expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
 
-    await user.click(within(tabBar()).getByRole("button", { name: "Casa" }));
+    await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
     const settings = screen.getByRole("region", { name: "Settings" });
     expect(within(settings).getByRole("button", { name: /Switch to (dark|light) mode/ })).toBeInTheDocument();
   });

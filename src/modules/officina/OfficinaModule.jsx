@@ -9,6 +9,7 @@ import ArticoliModule from "../articoli/ArticoliModule.jsx";
 import RiservaModule from "../riserva/RiservaModule.jsx";
 import FalsiAmiciModule from "../falsiAmici/FalsiAmiciModule.jsx";
 import { BENCHES } from "./benches.js";
+import { ItalianSubtitle, StationName } from "../../shared/PlaceName.jsx";
 
 // L'Officina — the word workshop, and the front door on the district that
 // used to be the vocabulary module (design/02-la-citta.html, screen 07).
@@ -41,11 +42,15 @@ const MONO = "'IBM Plex Mono', monospace";
 const SERIF = "'Fraunces', serif";
 const SANS = "'Inter', sans-serif";
 
-// One spelling of the name, shared with the tile on the map — a screen and
-// the door to it should not disagree about the apostrophe.
-const NAME = districtById("officina").name;
+// One spelling of both names, shared with the tile on the map — a screen and
+// the door to it should not disagree about either the noun or the apostrophe.
+const DISTRICT = districtById("officina");
 
-const EXIT_LABEL = <span lang="it">{NAME}</span>;
+// A bench's back link takes the English name alone. It is a one-line inline
+// control, like a tab, and the subtitle pattern wants vertical room; the
+// Italian is on the heading of the screen the link lands on, where there is
+// some. Plain text rather than a <span lang>, because "Words" is English.
+const EXIT_LABEL = DISTRICT.name;
 
 function Eyebrow({ children, style }) {
   return (
@@ -99,14 +104,21 @@ function OpenBench({ bench, progress, onOpen }) {
         </Eyebrow>
       </span>
 
-      <span
-        lang={bench.lang}
-        style={{ display: "block", fontFamily: SERIF, fontSize: 21, fontWeight: 600, margin: "8px 0 6px", lineHeight: 1.2 }}
-      >
-        {bench.name}
+      {/* The English name and the Italian one under it. `paint.ink` is
+          passed explicitly rather than left to inherit the colour
+          citySurface put on the button: this card's ground is a flat accent
+          fill, and that ink is the only colour CITY_ACCENTS pairs with it.
+          Saying so on both lines is what lets OfficinaModule.test.jsx assert
+          that the heading and its subtitle agree — an inherited colour is
+          invisible to jsdom, which is the hole a 1.27:1 label once shipped
+          through. */}
+      <span style={{ display: "block", marginTop: 8 }}>
+        <StationName station={bench} color={paint.ink} />
       </span>
 
-      <span style={{ display: "block", fontFamily: SANS, fontSize: 13, lineHeight: 1.5, opacity: 0.92 }}>{bench.blurb}</span>
+      <span style={{ display: "block", fontFamily: SANS, fontSize: 13, lineHeight: 1.5, marginTop: 6, opacity: 0.92 }}>
+        {bench.blurb}
+      </span>
     </button>
   );
 }
@@ -153,19 +165,11 @@ function ShutBench({ bench }) {
         </Eyebrow>
       </span>
 
-      <span
-        lang={bench.lang}
-        style={{
-          display: "block",
-          fontFamily: SERIF,
-          fontSize: 21,
-          fontWeight: 600,
-          margin: "8px 0 6px",
-          lineHeight: 1.2,
-          color: TOKENS.ink,
-        }}
-      >
-        {bench.name}
+      {/* A shut bench is on the neutral card rather than an accent fill, so
+          the pair takes TOKENS.ink — still one colour for both lines, still
+          at full strength. */}
+      <span style={{ display: "block", margin: "8px 0 6px" }}>
+        <StationName station={bench} color={TOKENS.ink} />
       </span>
 
       <span style={{ display: "block", fontFamily: SANS, fontSize: 13, lineHeight: 1.5, color: TOKENS.inkSoft }}>
@@ -203,15 +207,18 @@ function OfficinaHome({ progress, onOpen, onExit }) {
           padding: "6px 6px 6px 0",
         }}
       >
-        <ArrowLeft size={16} aria-hidden="true" /> <span lang="it">La Citt&agrave;</span>
+        <ArrowLeft size={16} aria-hidden="true" /> Home
       </button>
 
       <div style={{ textAlign: "center", margin: "18px 0 22px" }}>
         <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
           The word workshop
         </Eyebrow>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
-          {NAME}
+        <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+          {DISTRICT.name}
+          <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+            {DISTRICT.italian}
+          </ItalianSubtitle>
         </h1>
         {/* The design's own line, kept in Italian and glossed underneath —
             the learner is a beginner, and an untranslated subtitle is

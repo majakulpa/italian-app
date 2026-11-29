@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import OfficinaModule from "./OfficinaModule.jsx";
 import { BENCHES } from "./benches.js";
@@ -27,8 +27,35 @@ describe("the workshop", () => {
   it("opens on the design's own heading and its Italian line", () => {
     render(<OfficinaModule onExit={() => {}} />);
 
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toHaveAttribute("lang", "it");
+    // The heading is English and must NOT claim to be Italian; the
+    // subtitle under it is the Italian half and must.
+    const heading = screen.getByRole("heading", { name: "Words L'Officina" });
+    expect(heading).not.toHaveAttribute("lang");
+    expect(within(heading).getByText("L'Officina")).toHaveAttribute("lang", "it");
     expect(screen.getByText("Qui si smontano le parole.")).toHaveAttribute("lang", "it");
+  });
+
+  // The contrast half of the two-name card, at the integration level rather
+  // than on the component alone: a bench card's ground is a flat accent fill,
+  // and CITY_ACCENTS pairs exactly one ink with each fill. So the subtitle
+  // has to carry the SAME stated colour as the name above it, and no opacity.
+  // Reach for inkSoft or `opacity: 0.8` here and this fails — which is what
+  // the 1.27:1 label in the README's accessibility section was.
+  //
+  // It has to be the stated colour rather than the computed one: jsdom
+  // resolves no cascade, so an inherited colour reads as "" here and would
+  // make the assertion pass by being absent on both.
+  it("paints a bench's Italian subtitle in the same ink as its English name", () => {
+    render(<OfficinaModule onExit={() => {}} />);
+
+    for (const bench of BENCHES.filter((b) => b.italian)) {
+      const english = screen.getByText(bench.name);
+      const italian = screen.getByText(bench.italian);
+
+      expect(english.style.color, bench.id).not.toBe("");
+      expect(italian.style.color, bench.id).toBe(english.style.color);
+      expect(italian.style.opacity, bench.id).toBe("");
+    }
   });
 
   it("puts every bench on the screen as its own card", () => {
@@ -42,7 +69,7 @@ describe("the workshop", () => {
     let left = false;
     render(<OfficinaModule onExit={() => (left = true)} />);
 
-    await user.click(screen.getByRole("button", { name: /La Città/ }));
+    await user.click(screen.getByRole("button", { name: "Home" }));
     expect(left).toBe(true);
   });
 });
@@ -187,8 +214,8 @@ describe("opening a bench", () => {
     expect(screen.getByRole("heading", { name: "Vocabulary" })).toBeInTheDocument();
 
     // The back link says where it goes, and it goes there.
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Words" }));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
     expect(left).toBe(false);
   });
 
@@ -197,10 +224,10 @@ describe("opening a bench", () => {
     render(<OfficinaModule onExit={() => {}} />);
 
     await user.click(card("mappe"));
-    expect(screen.getByRole("heading", { name: "Mappatura delle parole" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Word patterns Mappatura delle parole" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Words" }));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
   });
 
   // The hub bench is Gli Articoli's front door, and since the NavMenu went
@@ -210,10 +237,10 @@ describe("opening a bench", () => {
     render(<OfficinaModule onExit={() => {}} />);
 
     await user.click(card("articoli"));
-    expect(screen.getByRole("heading", { name: "Gli Articoli" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Articles Gli Articoli" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Words" }));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
   });
 
   // Falsi Amici's fourth front door, and the one that matters: this bench is
@@ -224,10 +251,10 @@ describe("opening a bench", () => {
     render(<OfficinaModule onExit={() => {}} />);
 
     await user.click(card("falsi-amici"));
-    expect(screen.getByRole("heading", { name: "Falsi Amici" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "False friends Falsi Amici" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Words" }));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
   });
 
   // The hub bench is La Riserva's front door — the NavMenu entry it gained
@@ -238,10 +265,10 @@ describe("opening a bench", () => {
     render(<OfficinaModule onExit={() => {}} />);
 
     await user.click(card("riserva"));
-    expect(screen.getByRole("heading", { name: "La Riserva" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Word list La Riserva" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Words" }));
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
   });
 
   // The hub stays mounted while a bench is open, so its counts would freeze
@@ -258,7 +285,7 @@ describe("opening a bench", () => {
     await user.click(screen.getByText("Tap to reveal translation"));
     await user.click(screen.getByRole("button", { name: /I knew it/ }));
     await user.click(screen.getByRole("button", { name: "Back" }));
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
+    await user.click(screen.getByRole("button", { name: "Words" }));
 
     expect(card("vocab")).toHaveAccessibleName(expect.stringContaining(`1 / ${TOTAL_WORDS} words`));
   });

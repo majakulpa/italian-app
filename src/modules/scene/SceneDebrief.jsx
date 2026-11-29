@@ -85,9 +85,7 @@ export default function SceneDebrief({ scene, session, outcome, onDemonstrated, 
 
       <PrimaryButton accent="lemon" onClick={onLeave} style={{ marginTop: 14 }}>
         <RotateCcw size={16} aria-hidden="true" />
-        <span>
-          Back to <span lang="it">Le Scene</span>
-        </span>
+        <span>Back to Scenes</span>
       </PrimaryButton>
     </>
   );

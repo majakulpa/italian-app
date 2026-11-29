@@ -234,7 +234,7 @@ export default function DrillRound({ fascia, queue, onGrade, onDone, onBack }) {
 
   return (
     <>
-      <BackLink label={<span lang="it">La Riserva</span>} onClick={onBack} />
+      <BackLink label="Word list" onClick={onBack} />
 
       {/* Mounted for the life of the screen and empty until there is a
           verdict — see LiveStatus.jsx. A region that appears with its text
@@ -379,11 +379,7 @@ export function DrillSummary({ fascia, results, onBack }) {
         </p>
       </div>
 
-      <PrimaryButton onClick={onBack}>
-        <span>
-          Back to <span lang="it">La Riserva</span>
-        </span>
-      </PrimaryButton>
+      <PrimaryButton onClick={onBack}>Back to the word list</PrimaryButton>
     </>
   );
 }

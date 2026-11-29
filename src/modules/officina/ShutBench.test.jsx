@@ -71,6 +71,6 @@ describe("a bench that is not open yet", () => {
     render(<OfficinaModule onExit={() => {}} />);
 
     await user.click(card());
-    expect(screen.getByRole("heading", { name: "L'Officina" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
   });
 });

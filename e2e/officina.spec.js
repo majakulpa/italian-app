@@ -13,8 +13,8 @@ const FIRST = ZIONE.drills[0];
 
 async function openDrill(page) {
   await openCity(page);
-  await pressTab(page, "Officina");
-  await page.getByRole("button", { name: /Mappatura delle parole/ }).click();
+  await pressTab(page, "Words");
+  await page.getByRole("button", { name: /Word patterns\s+Mappatura delle parole/ }).click();
   // The map card is a single button wrapping the whole card
   // (MappeModule.jsx:185), so its name runs "Mappa 01 0 / 6 drilled -cja or
   // -tion becomes -zione …" — substring only.

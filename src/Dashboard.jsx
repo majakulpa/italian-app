@@ -5,6 +5,7 @@ import { loadProgress } from "./shared/storage.js";
 import { coverage } from "./shared/coverage.js";
 import { cityState, districtById, STREETS } from "./shared/districts.js";
 import { FONDAMENTALE_TARGET } from "./data/fondamentale.js";
+import { ItalianSubtitle } from "./shared/PlaceName.jsx";
 
 // La Città — the home screen, and a map rather than a list of modules.
 //
@@ -38,8 +39,12 @@ export default function Dashboard({ onSelect }) {
         >
           Italiano
         </p>
+        {/* English first, Italian underneath — the rule shared/districts.js
+            states for every door in the city, and this is the front one. The
+            subtitle sits inside the heading so the accessible name and the
+            painted words are the same two lines, and it takes TOKENS.ink at
+            full strength, which is what the line above it uses. */}
         <h1
-          lang="it"
           style={{
             fontFamily: "'Fraunces', serif",
             fontSize: 40,
@@ -49,7 +54,10 @@ export default function Dashboard({ onSelect }) {
             lineHeight: 1.05,
           }}
         >
-          La Città
+          Home
+          <ItalianSubtitle color={TOKENS.ink} size={19} marginTop={4}>
+            La Citt&agrave;
+          </ItalianSubtitle>
         </h1>
       </div>
 
@@ -171,10 +179,16 @@ function CityMap({ districts, onSelect }) {
         preserveAspectRatio="none"
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
       >
-        <title id={titleId}>La Città</title>
+        <title id={titleId}>The city map</title>
         {/* The streets carry information the buttons don't: which districts
             lead to which. Said in words, since a screen reader can't see a
-            line. */}
+            line.
+
+            It interpolates `name`, which is English, into English prose. It
+            used to interpolate the Italian names, which gave a sentence with
+            Italian in it that no element could mark — an SVG <desc> is a
+            single text node, so there is nowhere to hang a lang. That defect
+            went when the names did. */}
         <desc id={descId}>
           A map of five districts joined by streets —{" "}
           {STREETS.map(([from, to]) => `${districtById(from).name} to ${districtById(to).name}`).join(", ")}. Each
@@ -275,7 +289,6 @@ function DistrictTile({ district, onSelect }) {
         }}
       >
         <span
-          lang="it"
           style={{
             fontFamily: "'Fraunces', serif",
             fontSize: 13,
@@ -286,6 +299,16 @@ function DistrictTile({ district, onSelect }) {
         >
           {district.name}
         </span>
+
+        {/* The same TOKENS.ink the name above it carries, undimmed. The chip
+            is paperDeep rather than the district's own fill, so inkSoft
+            would in fact pass here — and it would still be the wrong habit
+            to teach, because the bench and stall cards that use this
+            component sit on grape and lemon, where inkSoft is paired with
+            nothing. One rule, applied everywhere. */}
+        <ItalianSubtitle color={TOKENS.ink} size={10.5}>
+          {district.italian}
+        </ItalianSubtitle>
 
         {/* Never a padlock alone: the tile carries the live counter, and the
             note below the map carries the rule behind it. This is the word a
@@ -348,9 +371,10 @@ function ClosedDoors({ districts }) {
           >
             <Lock size={15} color={TOKENS.inkSoft} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: TOKENS.inkSoft, margin: 0, lineHeight: 1.45 }}>
-              <b lang="it" style={{ color: TOKENS.ink }}>
-                {district.name}
-              </b>{" "}
+              <b style={{ color: TOKENS.ink }}>{district.name}</b>{" "}
+              <span lang="it" style={{ color: TOKENS.inkSoft }}>
+                {district.italian}
+              </span>{" "}
               — {district.lock.why}
             </p>
           </div>

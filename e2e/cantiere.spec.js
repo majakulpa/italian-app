@@ -14,7 +14,7 @@ const TOPIC = "Presente: verbi in -ARE";
 
 async function openCantiere(page) {
   await openCity(page);
-  await page.getByRole("button", { name: /Il Cantiere/ }).click();
+  await page.getByRole("button", { name: /Grammar\s+Il Cantiere/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Grammar" })).toBeVisible();
 }
 

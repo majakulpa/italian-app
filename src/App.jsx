@@ -28,10 +28,16 @@ import useThemeMode from "./shared/useThemeMode.js";
 // L'Officina renders the deck, so App has no branch for it and the door is
 // modules/mercato/stalls.js's to declare.
 //
-// `lang` is for a name that isn't English. Every module until now was called
-// something a screen reader could read off the page; "Mappatura delle parole"
-// is Italian and has to say so (WCAG 3.1.2), the same as the district names on
-// the map.
+// `name`, `lang` and `icon` here are DEAD DATA, and have been since the
+// NavMenu was deleted: nothing renders them, and every read of this array —
+// App.test.jsx, stats.test.js, districts.test.js — touches `.id` only. They
+// are left as documentation of what each id is, which is why these names were
+// not swept into English when the city's doors were. The places a learner
+// actually reads a name are shared/districts.js, modules/officina/benches.js,
+// modules/mercato/stalls.js and shared/TabBar.jsx, and all four now carry an
+// English `name` plus an Italian subtitle. A `lang` flag has no place in
+// those, because a flag meaning "this string is Italian" can only be wrong
+// once the string is English; it survives here only because nothing reads it.
 export const MODULES = [
   { id: "vocab", name: "Vocabulary", icon: BookOpen, ready: true },
   { id: "grammar", name: "Grammar", icon: GraduationCap, ready: true },

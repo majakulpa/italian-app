@@ -7,6 +7,7 @@ import { trapByWord } from "../../data/falsiAmici.js";
 import LiveStatus from "../../shared/LiveStatus.jsx";
 import AnswerMark from "../../shared/AnswerMark.jsx";
 import { judge, announce, drillSuffix, ATTEMPTS } from "./feedback.js";
+import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 
 // Mappatura delle parole — the first of L'Officina's workbenches, and the
 // app's first production exercise: every other mode picks from options, this
@@ -164,11 +165,16 @@ function MappeHome({ progress, onOpen, onExit, exitLabel }) {
       <BackLink label={exitLabel} onClick={onExit} />
 
       <div style={{ textAlign: "center", margin: "18px 0 22px" }}>
+        {/* The hub this bench sits in, both names on one line — see
+            FalsiAmiciModule's twin on why the eyebrow takes no subtitle. */}
         <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
-          <span lang="it">L&rsquo;Officina</span>
+          Words &middot; <span lang="it">L&rsquo;Officina</span>
         </Eyebrow>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
-          Mappatura delle parole
+        <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+          Word patterns
+          <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+            Mappatura delle parole
+          </ItalianSubtitle>
         </h1>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.inkSoft, margin: "10px 0 0", lineHeight: 1.55 }}>
           One ending, learned once, and a few hundred words arrive behind it. Each map is a rule — and the traps that rule
@@ -239,7 +245,7 @@ function MappeHome({ progress, onOpen, onExit, exitLabel }) {
 function MappaBar({ map, onBack }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-      <BackLink label="Mappatura delle parole" onClick={onBack} />
+      <BackLink label="Word patterns" onClick={onBack} />
       <p style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1, color: TOKENS.inkSoft, margin: 0 }}>
         <span lang="it">Mappa</span> <span lang="it">{map.name}</span>
       </p>

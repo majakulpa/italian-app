@@ -353,8 +353,7 @@ function Band({ band, fascia, index, unmet, selected, drained, onSelect, onOpenW
               </button>
             ) : (
               <p style={{ margin: "0 0 12px", lineHeight: 1.6, color: TOKENS.ink }}>
-                You have met every word written down in this band.{" "}
-                <span lang="it">La Piazza</span> is where they come back.
+                You have met every word written down in this band. Review is where they come back.
               </p>
             ))}
 

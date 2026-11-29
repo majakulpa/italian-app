@@ -40,13 +40,12 @@ export default function SceneNoPartner({ scene, onCasa, onLeave }) {
           <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink, margin: "10px 0 0", lineHeight: 1.6 }}>
             The other three phases are a script: the same dialogue, the same prompts, the same accepted answers every
             time. This one cannot be. It is a stallholder who answers what you actually said, and that takes a language
-            model and a key of your own &mdash; which is set up in <span lang="it">Casa</span>, under a PIN, and stays
-            on this device.
+            model and a key of your own &mdash; which is set up in Profile, under a PIN, and stays on this device.
           </p>
           <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.inkSoft, margin: "10px 0 0", lineHeight: 1.6 }}>
-            There is no practice version standing in for it. A scripted stallholder would be a worse copy of the{" "}
-            <span lang="it">Dialoghi</span> next door, and it would teach you that this phase is predictable when the
-            entire point is that it is not.
+            There is no practice version standing in for it. A scripted stallholder would be a worse copy of the
+            Dialogues next door, and it would teach you that this phase is predictable when the entire point is that it
+            is not.
           </p>
         </div>
       </div>
@@ -68,9 +67,7 @@ export default function SceneNoPartner({ scene, onCasa, onLeave }) {
 
       <PrimaryButton accent="lemon" onClick={onCasa} style={{ marginTop: 18 }}>
         <Home size={16} aria-hidden="true" />
-        <span>
-          Open <span lang="it">Casa</span>
-        </span>
+        <span>Open Profile</span>
       </PrimaryButton>
 
       {/* A boundary in controlLine rather than no boundary at all. This

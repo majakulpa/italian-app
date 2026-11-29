@@ -107,7 +107,7 @@ function Failed({ kind }) {
   return (
     <p role="alert" style={{ ...citySurface(), padding: "16px", fontFamily: SANS, fontSize: 14, margin: 0, lineHeight: 1.6 }}>
       {kind === "key"
-        ? "That key was turned down before the debrief could be written. The conversation still happened — set a working key in Casa and the next scene will have one."
+        ? "That key was turned down before the debrief could be written. The conversation still happened — set a working key in Profile and the next scene will have one."
         : "The debrief did not come back. The conversation still happened; only the write-up is missing."}
     </p>
   );
@@ -138,7 +138,7 @@ function Report({ scene, report, outcome }) {
             {scene.ability.it}
           </p>
           <p style={{ fontFamily: SANS, fontSize: 13.5, margin: "6px 0 0", lineHeight: 1.55, opacity: 0.92 }}>
-            {scene.ability.en} It is on the shelf in <span lang="it">Casa</span> now.
+            {scene.ability.en} It is on the shelf in Profile now.
           </p>
         </Card>
       )}

@@ -160,7 +160,7 @@ export default function SceneRehearse({ scene, banked, headingRef, onDone }) {
             <b>
               +{banked.length} <span lang="it">parole</span>
             </b>{" "}
-            went into <span lang="it">La Piazza</span>. They come back tomorrow.
+            went into Review. They come back tomorrow.
           </p>
         </div>
       )}

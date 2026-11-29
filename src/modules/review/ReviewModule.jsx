@@ -274,8 +274,8 @@ function PiazzaHome({ progress, due, onStart, onExit }) {
       <div style={{ ...citySurface(), padding: "14px 16px", marginBottom: 18 }}>
         <Eyebrow style={{ color: TOKENS.inkSoft }}>Produce &mdash; don&rsquo;t recognise</Eyebrow>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink, margin: "8px 0 0", lineHeight: 1.55 }}>
-          You write the Italian rather than picking it out of a line-up &mdash; everywhere except{" "}
-          <span lang="it">Gli Articoli</span>, where the three forms <i>are</i> the question. Get one wrong and the app
+          You write the Italian rather than picking it out of a line-up &mdash; everywhere except Articles, where the
+          three forms <i>are</i> the question. Get one wrong and the app
           says <i>where</i> it went, then gives it back to you — you get {ATTEMPTS} goes before it tells you anything.
         </p>
       </div>
@@ -308,9 +308,8 @@ function NothingDue({ onExit }) {
       <div style={{ ...citySurface(), padding: "18px 16px", marginBottom: 18 }}>
         <Eyebrow style={{ color: TOKENS.inkSoft }}>Nothing due</Eyebrow>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink, margin: "8px 0 0", lineHeight: 1.55 }}>
-          Everything you have studied is scheduled for a later day. Answer something in{" "}
-          <span lang="it">L&rsquo;Officina</span> or <span lang="it">Il Cantiere</span> and the first ones come back
-          tomorrow.
+          Everything you have studied is scheduled for a later day. Answer something in Words or Grammar and the first
+          ones come back tomorrow.
         </p>
       </div>
 

@@ -224,8 +224,8 @@ function PossoShelf({ progress }) {
       {abilities.length === 0 ? (
         <p style={{ fontFamily: SANS, fontSize: 13, margin: "8px 0 0", lineHeight: 1.55 }}>
           Nothing here yet. A <span lang="it">Posso</span> is a thing you have done, not a thing you have read: finish a
-          scene&rsquo;s task in <span lang="it">Il Mercato</span> and, if the debrief says you got there, the scene puts
-          its sentence on this shelf.
+          scene&rsquo;s task in the Speaking district and, if the debrief says you got there, the scene puts its sentence
+          on this shelf.
         </p>
       ) : (
         <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gap: 10 }}>

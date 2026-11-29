@@ -165,7 +165,7 @@ describe("App", () => {
       await user.click(screen.getByRole("button", { name: /Avanti|Sono pronta/ }));
     }
 
-    await user.click(screen.getByRole("button", { name: /Open Casa/ }));
+    await user.click(screen.getByRole("button", { name: /Open Profile/ }));
     expect(screen.getByRole("heading", { name: "Profile Casa" })).toBeInTheDocument();
   });
 

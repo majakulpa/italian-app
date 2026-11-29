@@ -1057,7 +1057,12 @@ describe("an article item in the queue", () => {
     renderReview();
 
     expect(screen.getByText(/the three forms/)).toBeInTheDocument();
-    expect(screen.getByText("Gli Articoli")).toHaveAttribute("lang", "it");
+    // The sentence names the bench in English now — "everywhere except
+    // Articles" — so there is no Italian span left in it to mark. It is one
+    // run of English prose, which is the shape WCAG 3.1.2 asks for when no
+    // element can carry the lang.
+    expect(screen.getByText(/everywhere except Articles/)).toBeInTheDocument();
+    expect(screen.queryByText("Gli Articoli")).not.toBeInTheDocument();
   });
 });
 

@@ -66,8 +66,8 @@ export default function StadioScreen({ onExit }) {
           Dedotto da quello che produci giusto — non da quante lezioni hai aperto.
         </p>
         <p style={{ fontFamily: SANS, fontSize: 13, color: TOKENS.inkSoft, margin: "8px 0 0", lineHeight: 1.5 }}>
-          Worked out from forms you typed right first time in <span lang="it">La Piazza</span>, without being shown them
-          first — not from how many lessons you opened.
+          Worked out from forms you typed right first time in Review, without being shown them first — not from how
+          many lessons you opened.
         </p>
       </div>
 

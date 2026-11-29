@@ -162,7 +162,7 @@ export default function SceneListen({ scene, headingRef, onDone }) {
       </PrimaryButton>
 
       <p style={{ fontFamily: SANS, fontSize: 13, color: TOKENS.inkSoft, margin: "10px 0 0", lineHeight: 1.6 }}>
-        Finishing here puts these {scene.newWords.length} words into <span lang="it">La Piazza</span>, so they come back
+        Finishing here puts these {scene.newWords.length} words into Review, so they come back
         tomorrow whether or not you get any further.
       </p>
     </>

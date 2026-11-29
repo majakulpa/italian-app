@@ -270,7 +270,7 @@ describe("when a turn does not get through", () => {
     const { user } = partner({ createClient: () => client({ replies: [rejected] }) });
 
     await say(user, "Mezzo chilo.");
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Set a working one in Casa/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Set a working one in Profile/);
   });
 
   it("puts the words back in the box so the send button is the retry", async () => {
@@ -400,7 +400,7 @@ describe("the debrief", () => {
       createClient: () => client({ debrief: new AuthenticationError(401, {}, "no", new Headers()) }),
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/set a working key in Casa/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/set a working key in Profile/);
   });
 
   // The effect that asks for the debrief spends real money, and StrictMode

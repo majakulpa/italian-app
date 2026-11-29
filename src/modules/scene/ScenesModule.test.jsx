@@ -230,7 +230,7 @@ describe("phase 4, with no scene partner", () => {
     const user = open({ onCasa });
     await walkTo(user, "task");
 
-    await user.click(screen.getByRole("button", { name: /Open Casa/ }));
+    await user.click(screen.getByRole("button", { name: /Open Profile/ }));
     expect(onCasa).toHaveBeenCalled();
   });
 

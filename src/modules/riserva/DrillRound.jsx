@@ -374,8 +374,8 @@ export function DrillSummary({ fascia, results, onBack }) {
       <div style={{ ...citySurface(), padding: "14px 16px", marginBottom: 18 }}>
         <Eyebrow style={{ color: TOKENS.inkSoft }}>Where they went</Eyebrow>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink, margin: "8px 0 0", lineHeight: 1.55 }}>
-          Every one of these is in the queue now. <span lang="it">La Piazza</span> is what brings them back — this bench
-          only ever meets a word for the first time.
+          Every one of these is in the queue now. Review is what brings them back — this bench only ever meets a word
+          for the first time.
         </p>
       </div>
 

@@ -1,9 +1,24 @@
 import React from "react";
 import { TOKENS, CITY_RULES, tint } from "./theme.js";
 
-// A1–C1 level picker, styled as small transit-line roundels — shared by
-// every module's home screen (previously near-identical duplicated markup
-// in each one). The active pill uses a tinted background + colored border
+// A1–C1 level picker, styled as small transit-line roundels.
+//
+// It has one caller now: Casa's settings. It used to be on all four module
+// home screens — which is how the app came to ask "which level are you?"
+// four separate times, three of them forgetting the answer on every visit.
+// The component is unchanged in kind; it just asks once, in the place the
+// answer is kept.
+//
+// Two things follow from that move. The pills are a 44px row control now,
+// because that is what every other settings row in Casa is (ThemeToggle,
+// PartnerKeyRow) and this one is reached with a thumb. And each pill carries
+// `aria-pressed`: on a module home screen the list below changed when you
+// picked, which was the feedback, but here nothing else on the screen moves,
+// so without it the only signal of which level is chosen would be the tint
+// and the border — colour alone (SC 1.4.1), and nothing at all to a screen
+// reader.
+//
+// The active pill uses a tinted background + colored border
 // rather than a solid accent fill: accent and accentDeep are both vivid
 // enough now that a solid-fill pairing fails contrast (the same bug class
 // as the original "you" bubble issue).
@@ -18,17 +33,21 @@ import { TOKENS, CITY_RULES, tint } from "./theme.js";
 // city's own count badges use.
 export default function LevelPicker({ levels, active, onSelect }) {
   return (
-    <div className="citta" style={{ display: "flex", gap: 10, justifyContent: "center", marginBottom: 28, flexWrap: "wrap" }}>
+    // No margin of its own any more: with one caller, the gap below the row
+    // belongs to the settings section that holds it, not to the control.
+    <div className="citta" style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
       {levels.map((lv) => {
         const isActive = lv.id === active.id;
         return (
           <button
             key={lv.id}
             onClick={() => onSelect(lv)}
+            aria-pressed={isActive}
             style={{
               display: "flex",
               alignItems: "center",
               gap: 8,
+              minHeight: 44,
               border: `${CITY_RULES.border}px solid ${isActive ? lv.accentDeep : TOKENS.controlLine}`,
               boxShadow: `${CITY_RULES.shadowSmall} ${TOKENS.cityShadow}`,
               background: isActive ? tint(lv.accent, 14) : "transparent",

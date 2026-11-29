@@ -23,9 +23,13 @@ async function openVocabBench(page) {
   // (OfficinaModule.jsx:75), so its name runs "0 / 120 words Vocabulary
   // Cards, quiz and listening, level by level. …" — substring, not exact.
   await page.getByRole("button", { name: /Vocabulary/ }).click();
-  // landingLevel (shared/landingLevel.js:35) opens the first unfinished
-  // level, which on a fresh account is A1.
-  await expect(page.getByRole("button", { name: "A1 Principiante" })).toBeVisible();
+  // The bench opens straight onto the category list now. The level comes
+  // from Casa (shared/useLevel.js) and there is no picker here any more, so
+  // what this waits on is the list itself — and the line that says which
+  // level produced it, which on a fresh account is A1.
+  await expect(page.getByRole("heading", { level: 3, name: "Greetings & basics" })).toBeVisible();
+  await expect(page.getByText("A1 Principiante · change your level in Casa")).toBeVisible();
+  await expect(page.getByRole("button", { name: "A1 Principiante" })).toHaveCount(0);
 }
 
 // `Cards`, `Listen` and `Quiz` each render once PER CATEGORY — A1 has two —

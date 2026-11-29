@@ -26,7 +26,7 @@ import { CONVERSATION_LEVELS } from "./data/conversations.js";
 import { MAPS } from "./data/mappe.js";
 import { STRANDS, ZERO, filled } from "./data/articoli.js";
 import { TRAP_SETS, FALSI_AMICI } from "./data/falsiAmici.js";
-import { saveProgress, saveCoverageHistory, wordKey, drillKey, trapCaughtKey, riservaKey, articoliKey } from "./shared/storage.js";
+import { saveProgress, saveCoverageHistory, wordKey, drillKey, trapCaughtKey, riservaKey, articoliKey, saveLevelId } from "./shared/storage.js";
 import { reviewItem } from "./shared/srs.js";
 import { DISTRICTS } from "./shared/districts.js";
 import { STAGES, formStage } from "./shared/stage.js";
@@ -308,8 +308,10 @@ describe("the grammar module", () => {
   it("has an accessible above-stage pick and the summary line it adds", async () => {
     const passato = GRAMMAR_LEVELS.find((l) => l.id === "B1").topics.find((t) => t.id === "passato-prossimo");
     const user = userEvent.setup();
+    // B1 is where the passato prossimo lives, and the level is chosen in
+    // Casa now rather than on this screen (shared/useLevel.js).
+    saveLevelId("B1");
     const { container } = render(<GrammarModule onExit={() => {}} />);
-    await user.click(screen.getByRole("button", { name: /Intermedio/ }));
     await user.click(screen.getAllByRole("button", { name: /Drill/ })[0]);
 
     const [first, ...rest] = passato.drills;

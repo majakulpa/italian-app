@@ -6,7 +6,7 @@ import { GRAMMAR_LEVELS } from "../../data/grammar.js";
 import * as speech from "../../shared/speech.js";
 import * as srs from "../../shared/srs.js";
 import { optionPaint } from "./optionPaint.js";
-import { loadProgress, drillKey, stageEvidenceKey, todayISO, addDaysISO } from "../../shared/storage.js";
+import { loadProgress, drillKey, stageEvidenceKey, todayISO, addDaysISO, saveLevelId } from "../../shared/storage.js";
 
 const a1 = GRAMMAR_LEVELS.find((l) => l.id === "A1");
 const presentAre = a1.topics.find((t) => t.id === "present-are");
@@ -36,24 +36,38 @@ describe("GrammarHome", () => {
     expect(screen.getByText(presentAre.tagline)).toBeInTheDocument();
   });
 
-  it("switches topics when a different level is selected", async () => {
-    const user = userEvent.setup();
+  // The level comes from Casa now, not from a picker on this screen, so the
+  // chosen id is what decides which topics are listed.
+  it("shows the topics of the level chosen in Casa", () => {
+    saveLevelId("B1");
     renderGrammar();
-    await user.click(screen.getByRole("button", { name: /Intermedio/ }));
     expect(screen.getByText("Passato prossimo")).toBeInTheDocument();
     expect(screen.getByText("Comparativi")).toBeInTheDocument();
     expect(screen.queryByText("Presente: verbi in -ARE")).not.toBeInTheDocument();
   });
 
-  it("reaches the top of the ladder, not just the first three levels", async () => {
-    const user = userEvent.setup();
+  it("reaches the top of the ladder, not just the first three levels", () => {
+    saveLevelId("C1");
     renderGrammar();
-    await user.click(screen.getByRole("button", { name: /Avanzato/ }));
 
     for (const topic of c1.topics) {
       expect(screen.getByText(topic.name)).toBeInTheDocument();
     }
     expect(screen.getByText(c1.tagline)).toBeInTheDocument();
+  });
+
+  // No picker on this screen means the level is filtering the list from
+  // somewhere the learner cannot see, so the screen has to say both what the
+  // level is and where it is set (shared/LevelNote.jsx).
+  it("names the level it is showing, and says where to change it", () => {
+    saveLevelId("B1");
+    renderGrammar();
+
+    expect(screen.getByText("Intermedio")).toHaveAttribute("lang", "it");
+    expect(screen.getByText(/change your level in/)).toHaveTextContent(
+      "B1 Intermedio · change your level in Casa",
+    );
+    expect(screen.queryByRole("button", { name: /Principiante/ })).not.toBeInTheDocument();
   });
 });
 
@@ -86,8 +100,8 @@ describe("Lesson", () => {
 
   it("translates the row labels of a table that isn't a conjugation", async () => {
     const user = userEvent.setup();
+    saveLevelId("A2");
     renderGrammar();
-    await user.click(screen.getByRole("button", { name: /Elementare/ }));
     await user.click(screen.getAllByRole("button", { name: /Learn/ })[1]); // Articoli
 
     expect(screen.getByText("singular")).toBeInTheDocument();
@@ -101,8 +115,8 @@ describe("Lesson", () => {
   // table where PRONOUN_GLOSS contributes nothing.
   it("translates a table whose every label is spelled out in the data", async () => {
     const user = userEvent.setup();
+    saveLevelId("C1");
     renderGrammar();
-    await user.click(screen.getByRole("button", { name: /Avanzato/ }));
     await user.click(screen.getAllByRole("button", { name: /Learn/ })[0]);
 
     expect(screen.getByText(ipotetico.explanation.summary)).toBeInTheDocument();
@@ -214,8 +228,8 @@ describe("Drill", () => {
   // button's accessible name.
   it("grades a multi-word answer at the top of the ladder", async () => {
     const user = userEvent.setup();
+    saveLevelId("C1");
     renderGrammar();
-    await user.click(screen.getByRole("button", { name: /Avanzato/ }));
     await user.click(screen.getAllByRole("button", { name: /Drill/ })[0]);
 
     const item0 = ipotetico.drills[0];
@@ -367,14 +381,16 @@ describe("Drill above the learner's stage", () => {
   const KEY = drillKey(b1, passato, item);
   const tomorrow = addDaysISO(todayISO(), 1);
 
+  // The passato prossimo lives at B1, and the level is Casa's now rather
+  // than a picker on this screen — so it is seeded before the render.
   const openPassato = async (user) => {
-    await user.click(screen.getByRole("button", { name: /Intermedio/ }));
+    saveLevelId("B1");
+    renderGrammar();
     await user.click(screen.getAllByRole("button", { name: /Drill/ })[0]);
   };
 
   it("draws no wrong surface for a wrong pick, and says why instead", async () => {
     const user = userEvent.setup();
-    renderGrammar();
     await openPassato(user);
     await user.click(screen.getByRole("button", { name: wrong }));
 
@@ -407,7 +423,6 @@ describe("Drill above the learner's stage", () => {
     const reviewSpy = vi.spyOn(srs, "reviewItem");
     const deferSpy = vi.spyOn(srs, "deferItem");
     const user = userEvent.setup();
-    renderGrammar();
     await openPassato(user);
     await user.click(screen.getByRole("button", { name: wrong }));
 
@@ -421,7 +436,6 @@ describe("Drill above the learner's stage", () => {
 
   it("leaves it out of the score's denominator and the review list, and says how many", async () => {
     const user = userEvent.setup();
-    renderGrammar();
     await openPassato(user);
 
     await user.click(screen.getByRole("button", { name: wrong }));
@@ -439,7 +453,6 @@ describe("Drill above the learner's stage", () => {
 
   it("promotes a right pick above stage exactly as before, and counts it as no evidence", async () => {
     const user = userEvent.setup();
-    renderGrammar();
     await openPassato(user);
     await user.click(screen.getByRole("button", { name: item.answer }));
 

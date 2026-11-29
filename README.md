@@ -48,6 +48,9 @@ src/
     locatedFeedback.js           Judges a typed answer against the one that was wanted and says *where* it went wrong
     Verdict.jsx                  The card that renders one of those verdicts, shared by the two screens that produce them
     useThemeMode.js, ThemeToggle.jsx  Light/dark preference, stored and applied as `data-theme`
+    useLevel.js, LevelNote.jsx   The one level the learner is on, chosen once in Casa
+                                  (modules/casa/LevelRow.jsx) and read by vocab, grammar,
+                                  stories and conversations — which used to ask separately
     TabBar.jsx                   The design's bottom tab bar — Città · Officina · Piazza · Casa — which replaced the hamburger switcher
     stations.jsx                 Which hub a station lives in, so a district's front doors are declared rather than listed in a test
     shuffle.js, Postmark.jsx, PerforatedDivider.jsx, TopBar.jsx, SessionSummary.jsx,

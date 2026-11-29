@@ -137,4 +137,19 @@ describe("Casa", () => {
     const settings = screen.getByRole("region", { name: "Settings" });
     expect(within(settings).getByRole("button", { name: /Switch to (dark|light) mode/ })).toBeInTheDocument();
   });
+
+  // The level moved here from four module home screens, three of which
+  // forgot it on every visit. It is the first row because it is the one
+  // setting that changes what every other screen shows.
+  it("holds the level picker in its settings, first of the three rows", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(within(tabBar()).getByRole("button", { name: "Casa" }));
+    const settings = screen.getByRole("region", { name: "Settings" });
+    const level = within(settings).getByRole("region", { name: "Your level" });
+
+    expect(within(level).getByRole("button", { name: "A1 Principiante", pressed: true })).toBeInTheDocument();
+    expect(within(settings).getAllByRole("listitem")[0]).toContainElement(level);
+  });
 });

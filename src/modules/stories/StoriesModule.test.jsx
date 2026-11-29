@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import StoriesModule from "./StoriesModule.jsx";
 import { STORY_LEVELS } from "../../data/stories.js";
 import * as speech from "../../shared/speech.js";
+import { saveLevelId } from "../../shared/storage.js";
 
 const a1 = STORY_LEVELS.find((l) => l.id === "A1");
 const roma = a1.stories.find((s) => s.id === "roma");
@@ -42,14 +43,27 @@ describe("StoriesHome", () => {
     expect(screen.getAllByText(`${roma.minutes} min`)).toHaveLength(a1.stories.length);
   });
 
-  it("switches stories when a different level is selected", async () => {
-    const user = userEvent.setup();
+  // The level comes from Casa now, not from a picker on this screen.
+  it("shows the stories of the level chosen in Casa", () => {
+    saveLevelId("B1");
     renderStories();
-    await user.click(screen.getByRole("button", { name: /Intermedio/ }));
     for (const story of b1.stories) {
       expect(screen.getByText(story.title)).toBeInTheDocument();
     }
     expect(screen.queryByText("Un giorno a Roma")).not.toBeInTheDocument();
+  });
+
+  // No picker here means the level narrows the list from somewhere the
+  // learner cannot see, so the screen says what it is and where it is set.
+  it("names the level it is showing, and says where to change it", () => {
+    saveLevelId("B1");
+    renderStories();
+
+    expect(screen.getByText("Intermedio")).toHaveAttribute("lang", "it");
+    expect(screen.getByText(/change your level in/)).toHaveTextContent(
+      "B1 Intermedio · change your level in Casa",
+    );
+    expect(screen.queryByRole("button", { name: /Principiante/ })).not.toBeInTheDocument();
   });
 });
 

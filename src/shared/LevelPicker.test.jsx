@@ -42,6 +42,31 @@ describe("LevelPicker", () => {
     expect(inactive.style.background).toBe("transparent");
   });
 
+  // SC 1.4.1 and the reason this matters more now than it did: the picker
+  // used to sit above the list it filtered, so picking changed the screen.
+  // Its one caller is Casa's settings, where nothing else moves — so which
+  // pill is chosen is carried by the tint and the border, which is colour
+  // alone, and by nothing at all for a screen reader. aria-pressed is the
+  // other half.
+  it("says which level is chosen rather than only colouring it", () => {
+    render(<LevelPicker levels={LEVELS} active={LEVELS[1]} onSelect={() => {}} />);
+
+    expect(screen.getByRole("button", { name: /Elementare/ })).toHaveAttribute("aria-pressed", "true");
+    for (const name of [/Principiante/, /Intermedio/]) {
+      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
+    }
+  });
+
+  // A settings row in Casa is reached with a thumb, and 44px is the target
+  // every other row there gives (ThemeToggle, PartnerKeyRow).
+  it("gives every pill a 44px row to be pressed in", () => {
+    render(<LevelPicker levels={LEVELS} active={LEVELS[0]} onSelect={() => {}} />);
+
+    for (const pill of screen.getAllByRole("button")) {
+      expect(pill.style.minHeight).toBe("44px");
+    }
+  });
+
   // La Città's 3px rule and hard shadow — but the edge of an idle pill is
   // still controlLine, the token promised 3:1 for a control (SC 1.4.11), and
   // the active one is the level's own accentDeep.

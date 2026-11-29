@@ -6,12 +6,17 @@ import { loadProgress, saveProgress, markWord, conversationKey, isConversationDo
 import TopBar from "../../shared/TopBar.jsx";
 import SessionSummary from "../../shared/SessionSummary.jsx";
 import SpeakButton from "../../shared/SpeakButton.jsx";
-import LevelPicker from "../../shared/LevelPicker.jsx";
+import LevelNote from "../../shared/LevelNote.jsx";
+import useLevel from "../../shared/useLevel.js";
 import TicketCard from "../../shared/TicketCard.jsx";
 import TranslationToggle from "../../shared/TranslationToggle.jsx";
 
 function ConversationsHome({ onPick, onExit, exitLabel, progress }) {
-  const [level, setLevel] = useState(CONVERSATION_LEVELS[0]);
+  // One level, chosen in Casa. This screen used to open on
+  // CONVERSATION_LEVELS[0] and reset to A1 on every visit, because App.jsx
+  // remounts the screen on every move — so a learner on B1 re-picked B1 each
+  // time they came in.
+  const { level } = useLevel(CONVERSATION_LEVELS);
 
   return (
     <div className="citta" style={{ maxWidth: 640, margin: "0 auto", padding: "68px 20px 60px" }}>
@@ -37,7 +42,7 @@ function ConversationsHome({ onPick, onExit, exitLabel, progress }) {
         </h1>
       </div>
 
-      <LevelPicker levels={CONVERSATION_LEVELS} active={level} onSelect={setLevel} />
+      <LevelNote level={level} />
 
       <p style={{ textAlign: "center", color: TOKENS.inkSoft, fontFamily: "'Inter', sans-serif", fontSize: 15, marginBottom: 28 }}>
         {level.tagline}

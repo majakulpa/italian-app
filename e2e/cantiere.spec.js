@@ -5,8 +5,9 @@
 // comes back out. The district is called Il Cantiere on the map; the module's
 // own h1 is "Grammar" (GrammarModule.jsx:132).
 //
-// Opens on A1 unconditionally (GrammarModule.jsx:115) — unlike the vocabulary
-// bench it has no landingLevel memory, so there is nothing to seed.
+// Opens on the level chosen in Casa (shared/useLevel.js), which on a fresh
+// account is A1 — so there is nothing to seed. This screen used to hold a
+// picker of its own and reset to A1 on every visit.
 import { test, expect, openCity } from "./fixtures.js";
 
 const TOPIC = "Presente: verbi in -ARE";

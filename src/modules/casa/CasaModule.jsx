@@ -7,6 +7,7 @@ import { SCENES } from "../../data/scenes.js";
 import { FONDAMENTALE_TARGET } from "../../data/fondamentale.js";
 import { stageState, STAGES } from "../../shared/stage.js";
 import ThemeToggle from "../../shared/ThemeToggle.jsx";
+import LevelRow from "./LevelRow.jsx";
 import PartnerKeyRow from "./PartnerKeyRow.jsx";
 import StadioScreen from "./StadioScreen.jsx";
 
@@ -286,7 +287,12 @@ function FsiCard() {
   );
 }
 
-// Settings. Two rows: the theme, and the scene-partner key (PartnerKeyRow).
+// Settings. Three rows: the level (LevelRow), the theme, and the
+// scene-partner key (PartnerKeyRow).
+//
+// The level is first because it is the one that changes what every other
+// screen shows. It used to be four pickers, one per module, three of which
+// forgot the answer on every visit — see LevelRow.jsx.
 function Settings() {
   const headingId = useId();
 
@@ -296,6 +302,9 @@ function Settings() {
         Settings
       </h2>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
+        <li>
+          <LevelRow />
+        </li>
         <li>
           <ThemeToggle />
         </li>

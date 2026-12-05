@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import VocabModule from "./VocabModule.jsx";
 import { LEVELS } from "../../data/vocab.js";
 import { TOKENS, CITY_ACCENTS } from "../../shared/theme.js";
-import { loadProgress, saveProgress, markWord, wordKey, todayISO, loadLastLevelId, saveLastLevelId } from "../../shared/storage.js";
+import { loadProgress, saveProgress, markWord, wordKey, todayISO, saveLevelId } from "../../shared/storage.js";
 import * as speech from "../../shared/speech.js";
 
 const a1 = LEVELS.find((l) => l.id === "A1");
@@ -40,12 +40,28 @@ describe("VocabHome", () => {
     expect(screen.getAllByText(`${greetings.words.length} parole`)).toHaveLength(a1.categories.length);
   });
 
-  it("switches categories when a different level is selected", async () => {
-    const user = userEvent.setup();
+  // The level comes from Casa now, not from a picker on this screen. This
+  // was the one module that remembered its own, and that memory was a
+  // second, invisible opinion about where the learner was — it is gone
+  // along with the picker.
+  it("shows the categories of the level chosen in Casa", () => {
+    saveLevelId("A2");
     renderVocab();
-    await user.click(screen.getByRole("button", { name: /Elementare/ }));
     expect(screen.getByText("Travel")).toBeInTheDocument();
     expect(screen.queryByText("Greetings & basics")).not.toBeInTheDocument();
+  });
+
+  // No picker here means the level narrows the list from somewhere the
+  // learner cannot see, so the screen says what it is and where it is set.
+  it("names the level it is showing, and says where to change it", () => {
+    saveLevelId("A2");
+    renderVocab();
+
+    expect(screen.getByText("Elementare")).toHaveAttribute("lang", "it");
+    expect(screen.getByText(/change your level in/)).toHaveTextContent(
+      "A2 Elementare · change your level in Casa",
+    );
+    expect(screen.queryByRole("button", { name: /Principiante/ })).not.toBeInTheDocument();
   });
 
   it("shows a category's full word count before anything is studied", () => {
@@ -482,29 +498,22 @@ describe("ListeningQuiz", () => {
   });
 });
 
-// The screen used to open on A1 every visit, so a learner part-way through
-// B1 re-picked their level each time. The rule itself (and its edge cases)
-// is tested in shared/landingLevel.test.js; these cover the wiring: what is
-// written when, and that the picker lands where it was told to.
+// The level the home screen opens on. This module used to work it out for
+// itself, from a remembered id and how far each level had been taken,
+// while grammar, stories and conversations reset to A1 every
+// visit. There is one answer now, chosen in Casa, and these cover the two
+// ends of it from the module's side: nothing chosen, and a choice that has
+// to survive the remount App.jsx does on every move.
 describe("the level the home screen opens on", () => {
-  const a2 = LEVELS.find((l) => l.id === "A2");
-
-  function completeLevel(progress, level) {
-    return level.categories.reduce(
-      (p, cat) => cat.words.reduce((q, w) => markWord(q, wordKey(level, cat, w), "known"), p),
-      progress
-    );
-  }
-
-  it("opens on A1 with no history", () => {
+  it("opens on the first rung when nothing has been chosen", () => {
     renderVocab();
     expect(screen.getByText("Greetings & basics")).toBeInTheDocument();
   });
 
-  it("opens on the level last picked by hand", async () => {
-    const user = userEvent.setup();
+  it("opens on the chosen level again after a remount", () => {
+    saveLevelId("B1");
     const { unmount } = renderVocab();
-    await user.click(screen.getByRole("button", { name: /Intermedio/ }));
+    expect(screen.getByText("Work & study")).toBeInTheDocument();
     unmount();
 
     renderVocab();
@@ -512,36 +521,14 @@ describe("the level the home screen opens on", () => {
     expect(screen.queryByText("Greetings & basics")).not.toBeInTheDocument();
   });
 
-  it("opens on the level whose deck was last opened", async () => {
+  // Opening a deck no longer writes a level anywhere: there is nothing for
+  // the session to remember that the setting does not already say.
+  it("writes no level of its own when a deck is opened", async () => {
     const user = userEvent.setup();
-    const { unmount } = renderVocab();
-    await user.click(screen.getByRole("button", { name: /Elementare/ }));
-    await user.click(screen.getAllByRole("button", { name: /Cards/ })[0]);
-    unmount();
-
     renderVocab();
-    expect(screen.getByText("Travel")).toBeInTheDocument();
-  });
 
-  it("skips a finished level to the next one with work left", () => {
-    saveProgress(completeLevel(loadProgress(), LEVELS[0]));
-    renderVocab();
-    expect(screen.getByText("Travel")).toBeInTheDocument();
-    expect(screen.queryByText("Greetings & basics")).not.toBeInTheDocument();
-  });
+    await user.click(screen.getAllByRole("button", { name: "Cards" })[0]);
 
-  it("moves off a remembered level once it is finished", () => {
-    saveLastLevelId("vocab", "A2");
-    saveProgress(completeLevel(completeLevel(loadProgress(), LEVELS[0]), a2));
-    renderVocab();
-    expect(screen.getByText("Work & study")).toBeInTheDocument();
-  });
-
-  it("does not remember the level it merely landed on", () => {
-    saveProgress(completeLevel(loadProgress(), LEVELS[0]));
-    const { unmount } = renderVocab();
-    expect(screen.getByText("Travel")).toBeInTheDocument();
-    unmount();
-    expect(loadLastLevelId("vocab")).toBe(null);
+    expect(localStorage.getItem("italiano:level:v1")).toBeNull();
   });
 });

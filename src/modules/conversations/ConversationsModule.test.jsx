@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import ConversationsModule from "./ConversationsModule.jsx";
 import { CONVERSATION_LEVELS } from "../../data/conversations.js";
 import * as speech from "../../shared/speech.js";
+import { saveLevelId } from "../../shared/storage.js";
 
 const a1 = CONVERSATION_LEVELS.find((l) => l.id === "A1");
 const cafe = a1.dialogues.find((d) => d.id === "cafe");
@@ -43,12 +44,25 @@ describe("ConversationsHome", () => {
     expect(screen.getByText(cafe.tagline)).not.toHaveAttribute("lang");
   });
 
-  it("switches dialogues when a different level is selected", async () => {
-    const user = userEvent.setup();
+  // The level comes from Casa now, not from a picker on this screen.
+  it("shows the dialogues of the level chosen in Casa", () => {
+    saveLevelId("A2");
     renderConversations();
-    await user.click(screen.getByRole("button", { name: /Elementare/ }));
     expect(screen.getByText("Asking for directions")).toBeInTheDocument();
     expect(screen.queryByText("At the café")).not.toBeInTheDocument();
+  });
+
+  // No picker here means the level narrows the list from somewhere the
+  // learner cannot see, so the screen says what it is and where it is set.
+  it("names the level it is showing, and says where to change it", () => {
+    saveLevelId("A2");
+    renderConversations();
+
+    expect(screen.getByText("Elementare")).toHaveAttribute("lang", "it");
+    expect(screen.getByText(/change your level in/)).toHaveTextContent(
+      "A2 Elementare · change your level in Casa",
+    );
+    expect(screen.queryByRole("button", { name: /Principiante/ })).not.toBeInTheDocument();
   });
 });
 
@@ -157,8 +171,8 @@ describe("Dialogue", () => {
   // line to land on, so they fall back to the instruction above the options.
   it("falls back to the opening instruction when the learner speaks first", async () => {
     const user = userEvent.setup();
+    saveLevelId("A2");
     renderConversations();
-    await user.click(screen.getByRole("button", { name: /Elementare/ }));
     await user.click(screen.getAllByRole("button", { name: /Start/ })[0]);
 
     expect(document.activeElement).not.toBe(document.body);
@@ -202,8 +216,8 @@ describe("Dialogue", () => {
 
   it("lets the player open dialogues that start with their own line", async () => {
     const user = userEvent.setup();
+    saveLevelId("A2");
     renderConversations();
-    await user.click(screen.getByRole("button", { name: /Elementare/ }));
     await user.click(screen.getAllByRole("button", { name: /Start/ })[0]);
 
     expect(screen.getByText("You start the conversation:")).toBeInTheDocument();
@@ -218,8 +232,8 @@ describe("Dialogue", () => {
 describe("a longer dialogue", () => {
   it("counts its own steps rather than assuming three", async () => {
     const user = userEvent.setup();
+    saveLevelId("C1");
     renderConversations();
-    await user.click(screen.getByRole("button", { name: /Avanzato/ }));
     await user.click(screen.getAllByRole("button", { name: /Start/ })[0]);
 
     expect(contratto.steps).toHaveLength(4);
@@ -231,8 +245,8 @@ describe("a longer dialogue", () => {
 
   it("tallies every turn in the recap, mixed tones included", async () => {
     const user = userEvent.setup();
+    saveLevelId("C1");
     renderConversations();
-    await user.click(screen.getByRole("button", { name: /Avanzato/ }));
     await user.click(screen.getAllByRole("button", { name: /Start/ })[0]);
 
     // Alternate formal/casual so the two counts have to be tallied

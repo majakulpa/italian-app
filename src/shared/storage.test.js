@@ -30,8 +30,8 @@ import {
   saveCoverageHistory,
   addCoveragePoint,
   COVERAGE_HISTORY_VERSION,
-  loadLastLevelId,
-  saveLastLevelId,
+  loadLevelId,
+  saveLevelId,
 } from "./storage.js";
 
 const level = { id: "A1" };
@@ -609,39 +609,56 @@ describe("coverage history", () => {
   });
 });
 
-describe("last level opened", () => {
-  it("has no memory before anything is picked", () => {
-    expect(loadLastLevelId("vocab")).toBe(null);
+// The one level the learner says they are on, chosen in Casa. Its own key,
+// like the theme choice above, so resetting progress can't wipe it and vice
+// versa.
+describe("the chosen level", () => {
+  const KEY = "italiano:level:v1";
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("reads back a saved level id", () => {
-    saveLastLevelId("vocab", "B1");
-    expect(loadLastLevelId("vocab")).toBe("B1");
+  it("round-trips the chosen id", () => {
+    saveLevelId("B1");
+    expect(loadLevelId()).toBe("B1");
   });
 
-  it("keeps one level per module", () => {
-    saveLastLevelId("vocab", "B1");
-    saveLastLevelId("grammar", "A2");
-    expect(loadLastLevelId("vocab")).toBe("B1");
-    expect(loadLastLevelId("grammar")).toBe("A2");
+  // The migration is the absence of a key: a save written before this
+  // existed has none, and that is "nothing chosen" rather than an error.
+  it("reads a save that has never chosen a level as no choice", () => {
+    saveProgress({ words: { "A1:greetings:ciao": "known" }, schedule: {} });
+    expect(loadLevelId()).toBeNull();
   });
 
-  it("overwrites the module's previous level", () => {
-    saveLastLevelId("vocab", "B1");
-    saveLastLevelId("vocab", "A2");
-    expect(loadLastLevelId("vocab")).toBe("A2");
+  it("overwrites the previous choice rather than keeping both", () => {
+    saveLevelId("B1");
+    saveLevelId("A2");
+    expect(loadLevelId()).toBe("A2");
   });
 
-  it("reads unparseable or wrongly shaped storage as no memory", () => {
-    localStorage.setItem("italiano:last-level:v1", "{{{");
-    expect(loadLastLevelId("vocab")).toBe(null);
-    localStorage.setItem("italiano:last-level:v1", JSON.stringify({ vocab: 3 }));
-    expect(loadLastLevelId("vocab")).toBe(null);
+  // localStorage stringifies whatever it is handed, so without the typeof
+  // guard a missing argument would be filed as the literal "undefined" and
+  // sit in the slot looking like a choice no level can match.
+  it("refuses to file anything that is not an id", () => {
+    saveLevelId("B1");
+    saveLevelId(undefined);
+    expect(localStorage.getItem(KEY)).toBe("B1");
   });
 
-  it("writes over storage that isn't a map rather than throwing", () => {
-    localStorage.setItem("italiano:last-level:v1", JSON.stringify(["B1"]));
-    saveLastLevelId("vocab", "B1");
-    expect(loadLastLevelId("vocab")).toBe("B1");
+  it("reads as no choice when storage is unavailable", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("SecurityError");
+    });
+    expect(loadLevelId()).toBeNull();
+  });
+
+  // Private browsing throws on write. Picking a level should still work for
+  // the session rather than crash Casa.
+  it("swallows a write failure instead of throwing", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    expect(() => saveLevelId("B1")).not.toThrow();
   });
 });

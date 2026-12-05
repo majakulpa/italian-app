@@ -46,6 +46,52 @@ test.describe("Casa", () => {
     await expect(page.getByRole("button", { name: /Lo Stadio/ })).toBeVisible();
   });
 
+  // The level moved here from four module home screens, and this assertion
+  // moved with it: e2e/vocab.spec.js used to wait on the "A1 Principiante"
+  // pill on the vocabulary bench. The bench opens on the category list now
+  // and the pill is only in Casa.
+  test("the level is chosen here, once, and the choice survives a reload", async ({ page }) => {
+    await openCity(page);
+    await pressTab(page, "Casa");
+
+    const level = page.getByRole("region", { name: "Your level" });
+    await expect(level.getByRole("button", { name: "A1 Principiante" })).toBeVisible();
+    await expect(level.getByRole("button", { name: "A1 Principiante" })).toHaveAttribute("aria-pressed", "true");
+
+    await level.getByRole("button", { name: "B1 Intermedio" }).click();
+    await expect(level.getByRole("button", { name: "B1 Intermedio" })).toHaveAttribute("aria-pressed", "true");
+    await expect(level.getByRole("button", { name: "A1 Principiante" })).toHaveAttribute("aria-pressed", "false");
+    // Never colour alone (SC 1.4.1): the answer is written out as well.
+    await expect(level.getByText("Now showing B1 Intermedio.")).toBeVisible();
+
+    // Stored, not held in state — the same thing the theme test above
+    // proves about its own slot, and the thing three of the four module
+    // pickers could never do (App.jsx remounts the screen on every move).
+    await page.reload();
+    await pressTab(page, "Casa");
+    await expect(
+      page.getByRole("region", { name: "Your level" }).getByRole("button", { name: "B1 Intermedio" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // What the setting is for: it reaches the four module home screens that
+  // used to ask for themselves.
+  test("the level chosen here is the level the modules open on", async ({ page }) => {
+    await openCity(page);
+    await pressTab(page, "Casa");
+    await page
+      .getByRole("region", { name: "Your level" })
+      .getByRole("button", { name: "B1 Intermedio" })
+      .click();
+
+    await pressTab(page, "Officina");
+    await page.getByRole("button", { name: /Vocabulary/ }).click();
+
+    await expect(page.getByText("B1 Intermedio · change your level in Casa")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3, name: "Work & study" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3, name: "Greetings & basics" })).toHaveCount(0);
+  });
+
   // The toggle's NAME depends on the resolved mode (ThemeToggle.jsx:39), not
   // on a stored choice: with nothing stored the mode resolves from
   // prefers-color-scheme, so the fresh name is "Switch to dark mode" in the

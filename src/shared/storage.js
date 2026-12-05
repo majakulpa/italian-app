@@ -420,37 +420,47 @@ export function saveThemeMode(mode) {
   }
 }
 
-// ── The level a module's home screen opens on ───────────────────────────
-// Which level you were last on, per module: { vocab: "B1", ... }. Its own
-// slot rather than a map inside the progress blob, for the reason the
-// coverage history gives above — the blob is held in state by long-lived
-// screens and written back whole on every answer, so a value written from the
-// home screen would be clobbered by the next graded answer from a screen that
-// loaded before it.
+// ── The level the learner says they are on ──────────────────────────────
+// One level for the whole app, set once in Casa and read by every module
+// that has levels. Four modules used to ask separately and three of them
+// forgot the answer on every visit, because App.jsx remounts the screen on
+// every move — so the question got asked again and again and the app read as
+// four opinions about where the learner was.
 //
-// Keyed by module so a second module can adopt the same memory without
-// another slot. A save from before this existed simply has no key, loads as
-// no memory, and the home screen falls back to the first unfinished level
-// (see landingLevel.js) — which is the same answer this is here to give.
-const LAST_LEVEL_KEY = "italiano:last-level:v1";
+// Its own slot, beside the theme choice above and for the same reasons: a
+// reset of one must not touch the other, and the progress blob is held in
+// state by long-lived screens and written back whole on every answer, so a
+// value written from a settings row would be clobbered by the next graded
+// answer from a screen that loaded before it.
+//
+// A bare string, unversioned, like the theme choice — one scalar the learner
+// set by hand has no shape to drift. The migration is the absence of a key:
+// a save from before this existed loads as no choice, and the modules fall
+// back to the first rung of the ladder (see useLevel.js). Deliberately NOT
+// seeded from stageState() — see the note at the top of shared/stage.js on
+// why a derived rung must not gate content.
+const CHOSEN_LEVEL_KEY = "italiano:level:v1";
 
-export function loadLastLevelId(moduleId) {
+export function loadLevelId() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(LAST_LEVEL_KEY));
-    const id = parsed?.[moduleId];
-    return typeof id === "string" ? id : null;
+    return localStorage.getItem(CHOSEN_LEVEL_KEY);
   } catch {
     return null;
   }
 }
 
-export function saveLastLevelId(moduleId, levelId) {
+// The `typeof` guard is on the write side rather than the read side:
+// localStorage stringifies whatever it is handed, so without it
+// a missing argument would be stored as the literal "undefined" and sit in
+// the slot looking like a choice. Nothing in the app can match that id, so
+// the only way out would be the fallback — which is the right screen for the
+// wrong reason, and the kind of thing that is invisible until someone reads
+// their own storage.
+export function saveLevelId(id) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(LAST_LEVEL_KEY)) || {};
-    const existing = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-    localStorage.setItem(LAST_LEVEL_KEY, JSON.stringify({ ...existing, [moduleId]: levelId }));
+    if (typeof id === "string") localStorage.setItem(CHOSEN_LEVEL_KEY, id);
   } catch {
-    // storage unavailable (private browsing, quota, etc.) — the home screen
-    // just falls back to the first unfinished level next time
+    // storage unavailable (private browsing, quota, etc.) — the choice holds
+    // for this session and the next visit opens on the first rung
   }
 }

@@ -12,7 +12,8 @@ import SessionSummary from "../../shared/SessionSummary.jsx";
 import SpeakButton from "../../shared/SpeakButton.jsx";
 import AnswerMark from "../../shared/AnswerMark.jsx";
 import AnswerStatus from "../../shared/AnswerStatus.jsx";
-import LevelPicker from "../../shared/LevelPicker.jsx";
+import LevelNote from "../../shared/LevelNote.jsx";
+import useLevel from "../../shared/useLevel.js";
 import TicketCard from "../../shared/TicketCard.jsx";
 import TranslationToggle from "../../shared/TranslationToggle.jsx";
 
@@ -37,7 +38,10 @@ const PRIMARY = {
 };
 
 function StoriesHome({ onPick, onExit, progress }) {
-  const [level, setLevel] = useState(STORY_LEVELS[0]);
+  // One level, chosen in Casa. This screen used to open on STORY_LEVELS[0]
+  // and reset to A1 on every visit, because App.jsx remounts the screen on
+  // every move — so a learner on B1 re-picked B1 each time they came in.
+  const { level } = useLevel(STORY_LEVELS);
 
   return (
     <div className="citta" style={{ maxWidth: 640, margin: "0 auto", padding: "68px 20px 60px" }}>
@@ -59,7 +63,7 @@ function StoriesHome({ onPick, onExit, progress }) {
         </h1>
       </div>
 
-      <LevelPicker levels={STORY_LEVELS} active={level} onSelect={setLevel} />
+      <LevelNote level={level} />
 
       <p style={{ textAlign: "center", color: TOKENS.inkSoft, fontFamily: "'Inter', sans-serif", fontSize: 15, marginBottom: 28 }}>
         {level.tagline}

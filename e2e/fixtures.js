@@ -21,13 +21,19 @@ import { test as base, expect } from "@playwright/test";
 
 // The four localStorage slots the app owns, exactly as src/shared/storage.js
 // writes them: KEY (:27), COVERAGE_HISTORY_KEY (:338), THEME_KEY (:401) and
-// LAST_LEVEL_KEY (:435). "progress" is deliberately still :v1 — the shape
+// CHOSEN_LEVEL_KEY (:442). "progress" is deliberately still :v1 — the shape
 // inside it is versioned by its own `version` field.
+//
+// `level` replaced a per-module `italiano:last-level:v1`: the four modules
+// each asked which level you were on and one of them remembered, and they
+// share one chosen level now (storage.js's note, and shared/useLevel.js).
+// Every key here is cleared once per test below, so a level chosen in the
+// Casa spec cannot leak into the vocabulary one.
 export const STORAGE_KEYS = {
   progress: "italiano:progress:v1",
   coverageHistory: "italiano:coverage-history:v1",
   theme: "italiano:theme:v1",
-  lastLevel: "italiano:last-level:v1",
+  level: "italiano:level:v1",
 };
 
 // sessionStorage marker for "this test's first document". See the STORAGE

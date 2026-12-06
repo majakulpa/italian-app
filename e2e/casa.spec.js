@@ -52,7 +52,7 @@ test.describe("Casa", () => {
   // and the pill is only in Casa.
   test("the level is chosen here, once, and the choice survives a reload", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Casa");
+    await pressTab(page, "Profile");
 
     const level = page.getByRole("region", { name: "Your level" });
     await expect(level.getByRole("button", { name: "A1 Principiante" })).toBeVisible();
@@ -68,7 +68,7 @@ test.describe("Casa", () => {
     // proves about its own slot, and the thing three of the four module
     // pickers could never do (App.jsx remounts the screen on every move).
     await page.reload();
-    await pressTab(page, "Casa");
+    await pressTab(page, "Profile");
     await expect(
       page.getByRole("region", { name: "Your level" }).getByRole("button", { name: "B1 Intermedio" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -78,16 +78,16 @@ test.describe("Casa", () => {
   // used to ask for themselves.
   test("the level chosen here is the level the modules open on", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Casa");
+    await pressTab(page, "Profile");
     await page
       .getByRole("region", { name: "Your level" })
       .getByRole("button", { name: "B1 Intermedio" })
       .click();
 
-    await pressTab(page, "Officina");
+    await pressTab(page, "Words");
     await page.getByRole("button", { name: /Vocabulary/ }).click();
 
-    await expect(page.getByText("B1 Intermedio · change your level in Casa")).toBeVisible();
+    await expect(page.getByText("B1 Intermedio · change your level in Profile")).toBeVisible();
     await expect(page.getByRole("heading", { level: 3, name: "Work & study" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 3, name: "Greetings & basics" })).toHaveCount(0);
   });

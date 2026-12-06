@@ -28,7 +28,7 @@ async function openVocabBench(page) {
   // what this waits on is the list itself — and the line that says which
   // level produced it, which on a fresh account is A1.
   await expect(page.getByRole("heading", { level: 3, name: "Greetings & basics" })).toBeVisible();
-  await expect(page.getByText("A1 Principiante · change your level in Casa")).toBeVisible();
+  await expect(page.getByText("A1 Principiante · change your level in Profile")).toBeVisible();
   await expect(page.getByRole("button", { name: "A1 Principiante" })).toHaveCount(0);
 }
 

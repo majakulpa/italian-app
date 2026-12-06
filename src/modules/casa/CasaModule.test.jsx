@@ -145,7 +145,7 @@ describe("Casa", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(within(tabBar()).getByRole("button", { name: "Casa" }));
+    await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
     const settings = screen.getByRole("region", { name: "Settings" });
     const level = within(settings).getByRole("region", { name: "Your level" });
 

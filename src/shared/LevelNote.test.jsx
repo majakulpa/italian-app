@@ -13,19 +13,26 @@ describe("LevelNote", () => {
     render(<LevelNote level={level} />);
 
     expect(screen.getByText(/change your level in/)).toHaveTextContent(
-      "B1 Intermedio · change your level in Casa",
+      "B1 Intermedio · change your level in Profile",
     );
   });
 
-  // WCAG 3.1.2: both Italian words on the line are marked, and the English
-  // around them is not — a screen reader reading "Casa" with English
+  // WCAG 3.1.2: the one Italian word on the line is marked and the English
+  // around it is not — a screen reader reading "Intermedio" with English
   // pronunciation rules says a different word.
-  it("marks the Italian words as Italian and leaves the English alone", () => {
+  //
+  // The tab name used to be "Casa" and used to be marked too. It is the
+  // English "Profile" now, which is the heading the tab bar actually shows,
+  // so marking it would be the inverse bug: a `lang="it"` on an English
+  // string. Nothing automated catches that — src/a11y.test.jsx records that
+  // axe cannot see a wrong `lang` — so the assertion is spelled out.
+  it("marks the Italian word as Italian and leaves the English alone", () => {
     render(<LevelNote level={level} />);
 
     expect(screen.getByText("Intermedio")).toHaveAttribute("lang", "it");
-    expect(screen.getByText("Casa")).toHaveAttribute("lang", "it");
     expect(screen.getByText(/change your level in/)).not.toHaveAttribute("lang");
+    expect(screen.queryByText("Casa")).toBeNull();
+    expect(screen.getByText(/Profile/).closest("[lang]")).toBeNull();
   });
 
   // accentDeep, never accent: accent is a fill colour and theme.js's own
@@ -39,7 +46,7 @@ describe("LevelNote", () => {
     expect(marker.style.color).not.toBe(LEVEL_ACCENTS.B1.accent);
   });
 
-  // It is a statement, not a control: Casa is a tab, and none of the four
+  // It is a statement, not a control: Profile is a tab, and none of the four
   // module home screens is handed a route there.
   it("offers nothing to press", () => {
     render(<LevelNote level={level} />);

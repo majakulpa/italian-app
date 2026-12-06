@@ -9,7 +9,7 @@ import { reviewItem, dueCount } from "../../shared/srs.js";
 import * as speech from "../../shared/speech.js";
 
 const verdura = SCENES[0];
-const EXIT = <span lang="it">Il Mercato</span>;
+const EXIT = "Speaking";
 
 beforeEach(() => {
   localStorage.clear();
@@ -57,7 +57,7 @@ describe("the list of scenes", () => {
   it("names every scene that ships, with what it makes you able to do", () => {
     open();
 
-    expect(screen.getByRole("heading", { name: "Le Scene" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Scenes Le Scene" })).toBeInTheDocument();
     for (const scene of SCENES) {
       const card = screen.getByRole("button", { name: new RegExp(scene.title) });
       expect(card).toHaveTextContent(scene.ability.en);
@@ -84,7 +84,7 @@ describe("the list of scenes", () => {
     const onExit = vi.fn();
     const user = open({ onExit });
 
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
+    await user.click(screen.getByRole("button", { name: "Speaking" }));
     expect(onExit).toHaveBeenCalled();
   });
 });
@@ -131,8 +131,8 @@ describe("the four phases", () => {
     const user = open();
 
     await walkTo(user, "listen");
-    await user.click(screen.getByRole("button", { name: /Le Scene/ }));
-    expect(screen.getByRole("heading", { name: "Le Scene" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Scenes" }));
+    expect(screen.getByRole("heading", { name: "Scenes Le Scene" })).toBeInTheDocument();
 
     await begin(user, SCENES[1]);
     expect(screen.getByText(/Phase 1 of 4/)).toBeInTheDocument();
@@ -193,7 +193,7 @@ describe("the word write on finishing Ascolta", () => {
   it("shows no banner on a scene heard before", async () => {
     const user = open();
     await walkTo(user, "rehearse");
-    await user.click(screen.getByRole("button", { name: /Le Scene/ }));
+    await user.click(screen.getByRole("button", { name: "Scenes" }));
     await walkTo(user, "rehearse");
 
     expect(screen.queryByText(/went into/)).not.toBeInTheDocument();
@@ -225,12 +225,12 @@ describe("phase 4, with no scene partner", () => {
     expect(screen.getByText(verdura.task.goal.en)).toBeInTheDocument();
   });
 
-  it("opens Casa, which is where the key will go", async () => {
+  it("opens Profile, which is where the key will go", async () => {
     const onCasa = vi.fn();
     const user = open({ onCasa });
     await walkTo(user, "task");
 
-    await user.click(screen.getByRole("button", { name: /Open Casa/ }));
+    await user.click(screen.getByRole("button", { name: /Open Profile/ }));
     expect(onCasa).toHaveBeenCalled();
   });
 
@@ -239,7 +239,7 @@ describe("phase 4, with no scene partner", () => {
     await walkTo(user, "task");
 
     await user.click(screen.getByRole("button", { name: "Back to the scenes" }));
-    expect(screen.getByRole("heading", { name: "Le Scene" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Scenes Le Scene" })).toBeInTheDocument();
   });
 });
 

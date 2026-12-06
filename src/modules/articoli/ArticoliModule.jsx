@@ -7,6 +7,7 @@ import { reviewItem } from "../../shared/srs.js";
 import LiveStatus from "../../shared/LiveStatus.jsx";
 import { judge, announce, ATTEMPTS } from "./feedback.js";
 import { Options, ArticleVerdict, Rule, PolishAnchor } from "./cards.jsx";
+import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 
 // Gli Articoli — L'Officina's third workbench, and design screen 12.
 //
@@ -124,8 +125,11 @@ function ArticoliHome({ progress, onOpen, onExit, exitLabel }) {
         <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
           The permanent strand
         </Eyebrow>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
-          Gli Articoli
+        <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+          Articles
+          <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+            Gli Articoli
+          </ItalianSubtitle>
         </h1>
         {/* The design's own line, in Italian and glossed underneath — the
             learner is a beginner, and an untranslated subtitle is decoration
@@ -207,7 +211,7 @@ function ArticoliHome({ progress, onOpen, onExit, exitLabel }) {
 function StrandBar({ strand, onBack }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-      <BackLink label="Gli Articoli" onClick={onBack} />
+      <BackLink label="Articles" onClick={onBack} />
       <p lang="it" style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1, color: TOKENS.inkSoft, margin: 0 }}>
         {strand.name}
       </p>

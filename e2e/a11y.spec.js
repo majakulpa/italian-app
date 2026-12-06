@@ -43,7 +43,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("L'Officina hub, the vocabulary bench and both faces of a flashcard", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Officina");
+    await pressTab(page, "Words");
     await auditScreen(page, testInfo, "officina-hub");
 
     await page.getByRole("button", { name: /Vocabulary/ }).click();
@@ -59,7 +59,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("the vocabulary quiz, an answered option, and the session summary", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Officina");
+    await pressTab(page, "Words");
     await page.getByRole("button", { name: /Vocabulary/ }).click();
     await page.getByRole("button", { name: "Quiz" }).first().click();
     await auditScreen(page, testInfo, "vocab-quiz");
@@ -90,7 +90,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Il Cantiere: the topic list, the lesson, the drill and an answered drill", async ({ page }, testInfo) => {
     await openCity(page);
-    await page.getByRole("button", { name: /Il Cantiere/ }).click();
+    await page.getByRole("button", { name: /Grammar\s+Il Cantiere/ }).click();
     await auditScreen(page, testInfo, "cantiere-home");
 
     await page.getByRole("button", { name: "Learn" }).first().click();
@@ -107,7 +107,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Il Cinema: the story list, the reader, a revealed translation, an open gloss and the questions", async ({ page }, testInfo) => {
     await openCity(page);
-    await page.getByRole("button", { name: /Il Cinema/ }).click();
+    await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
     await auditScreen(page, testInfo, "cinema-home");
 
     await page.getByRole("button", { name: "Read", exact: true }).first().click();
@@ -129,8 +129,8 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Mappatura: the map list, a map card, the typed drill and a located verdict", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Officina");
-    await page.getByRole("button", { name: /Mappatura delle parole/ }).click();
+    await pressTab(page, "Words");
+    await page.getByRole("button", { name: /Word patterns\s+Mappatura delle parole/ }).click();
     await auditScreen(page, testInfo, "mappe-home");
 
     await page.getByRole("button", { name: /-cja/ }).click();
@@ -151,14 +151,14 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("La Piazza, empty", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Piazza");
+    await pressTab(page, "Review");
     await auditScreen(page, testInfo, "piazza-nothing-due");
   });
 
   test("La Piazza: the landing, the round and the summary", async ({ page }, testInfo) => {
     await seedOneDueWord(page);
     await openCity(page);
-    await pressTab(page, "Piazza");
+    await pressTab(page, "Review");
     await auditScreen(page, testInfo, "piazza-landing");
 
     await page.getByRole("button", { name: /Start the round/ }).click();
@@ -173,7 +173,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Casa", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Casa");
+    await pressTab(page, "Profile");
     await auditScreen(page, testInfo, "casa");
   });
 
@@ -189,16 +189,16 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Il Mercato, the hub and its two stalls", async ({ page }, testInfo) => {
     await openCity(page);
-    await page.getByRole("button", { name: /Il Mercato/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Il Mercato" })).toBeVisible();
+    await page.getByRole("button", { name: /Speaking\s+Il Mercato/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Speaking\s+Il Mercato/ })).toBeVisible();
     await auditScreen(page, testInfo, "mercato-hub");
   });
 
   test("Gli Articoli: the strands and a gap drill", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Officina");
-    await page.getByRole("button", { name: /Gli Articoli/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Gli Articoli" })).toBeVisible();
+    await pressTab(page, "Words");
+    await page.getByRole("button", { name: /Articles\s+Gli Articoli/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Articles\s+Gli Articoli/ })).toBeVisible();
     await auditScreen(page, testInfo, "articoli-home");
 
     // Authored order, no shuffle — Gli Articoli walks its items as written,
@@ -209,9 +209,9 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Falsi Amici: the collection and both trap sets", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Officina");
-    await page.getByRole("button", { name: /Falsi Amici/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Falsi Amici" })).toBeVisible();
+    await pressTab(page, "Words");
+    await page.getByRole("button", { name: /False friends\s+Falsi Amici/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /False friends\s+Falsi Amici/ })).toBeVisible();
     // Two h2 sections — "The maps set these" and "Nothing generates these" —
     // so the collection screen covers both sources in one scan.
     await auditScreen(page, testInfo, "falsi-amici-home");
@@ -233,9 +233,9 @@ test.describe("WCAG 2.1 AA — every screen", () => {
   // still hidden: un-hide it and its contents become checked nodes.
   test("La Riserva, the whole grid included", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Officina");
-    await page.getByRole("button", { name: /La Riserva/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "La Riserva" })).toBeVisible();
+    await pressTab(page, "Words");
+    await page.getByRole("button", { name: /Word list\s+La Riserva/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Word list\s+La Riserva/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "The ten fasce" })).toBeVisible();
     await auditScreen(page, testInfo, "riserva-home");
 
@@ -280,8 +280,8 @@ test.describe("WCAG 2.1 AA — the explicit palette the Casa toggle writes", () 
 
       // One deeper screen too: the map is mostly surfaces, and the typed
       // drill is where tinted feedback, an input and prose all meet.
-      await pressTab(page, "Officina");
-      await page.getByRole("button", { name: /Mappatura delle parole/ }).click();
+      await pressTab(page, "Words");
+      await page.getByRole("button", { name: /Word patterns\s+Mappatura delle parole/ }).click();
       await page.getByRole("button", { name: /-cja/ }).click();
       await page.getByRole("button", { name: "Practise the rule" }).click();
       await auditScreen(page, testInfo, `explicit-${stored}-mappe-drill`);
@@ -302,26 +302,28 @@ test.describe("Keyboard access", () => {
     // IDENTITY, NOT SUBSTRING, and that is the whole point of this shape.
     //
     // A district tile is one button wrapping the whole card, so its
-    // accessible name concatenates every text node — "L'Officina 0 / 120
-    // words". districts.js:62,91 name two districts L'Officina and La Piazza,
-    // and TabBar names two tabs Officina and Piazza. An earlier version of
-    // this test matched with `text.includes(name)`, so reaching the two TILES
-    // marked the two TABS as reached: it gated two of the four tabs it
-    // claimed, and those two buttons might never have been focused at all —
-    // which means their focus-visible outline was never checked either.
+    // accessible name concatenates every text node — "Words L'Officina 0 /
+    // 120 words": the English noun, the Italian name under it, then the
+    // count. Two of those English nouns, Words and Review, are also tab
+    // labels, so a tile's pattern names BOTH of its names and a tab's is an
+    // exact match scoped to the nav. An earlier version of this test matched
+    // with `text.includes(name)`, so reaching the two TILES marked the two
+    // TABS as reached: it gated two of the four tabs it claimed, and those
+    // two buttons might never have been focused at all — which means their
+    // focus-visible outline was never checked either.
     //
     // These are element handles compared with ===, so nothing can stand in
     // for anything else. The tabs are scoped to the nav as well.
     const targets = [
-      ["tile L'Officina", page.getByRole("button", { name: /L'Officina/ })],
-      ["tile Il Cantiere", page.getByRole("button", { name: /Il Cantiere/ })],
-      ["tile Il Mercato", page.getByRole("button", { name: /Il Mercato/ })],
-      ["tile Il Cinema", page.getByRole("button", { name: /Il Cinema/ })],
-      ["tile La Piazza", page.getByRole("button", { name: /La Piazza/ })],
-      ["tab Città", nav.getByRole("button", { name: "Città", exact: true })],
-      ["tab Officina", nav.getByRole("button", { name: "Officina", exact: true })],
-      ["tab Piazza", nav.getByRole("button", { name: "Piazza", exact: true })],
-      ["tab Casa", nav.getByRole("button", { name: "Casa", exact: true })],
+      ["tile Words", page.getByRole("button", { name: /Words\s+L'Officina/ })],
+      ["tile Grammar", page.getByRole("button", { name: /Grammar\s+Il Cantiere/ })],
+      ["tile Speaking", page.getByRole("button", { name: /Speaking\s+Il Mercato/ })],
+      ["tile Reading", page.getByRole("button", { name: /Reading\s+Il Cinema/ })],
+      ["tile Review", page.getByRole("button", { name: /Review\s+La Piazza/ })],
+      ["tab Home", nav.getByRole("button", { name: "Home", exact: true })],
+      ["tab Words", nav.getByRole("button", { name: "Words", exact: true })],
+      ["tab Review", nav.getByRole("button", { name: "Review", exact: true })],
+      ["tab Profile", nav.getByRole("button", { name: "Profile", exact: true })],
     ];
 
     const handles = [];
@@ -373,7 +375,7 @@ test.describe("Keyboard access", () => {
 
   test("Escape closes the story gloss from the keyboard", async ({ page }) => {
     await openCity(page);
-    await page.getByRole("button", { name: /Il Cinema/ }).click();
+    await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
     await page.getByRole("button", { name: "Read", exact: true }).first().click();
 
     // Opened from the keyboard, not the mouse: a glossed word is a real

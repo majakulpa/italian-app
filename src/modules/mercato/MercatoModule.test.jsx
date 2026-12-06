@@ -20,7 +20,7 @@ describe("Il Mercato", () => {
   it("names the district and draws both stalls", () => {
     render(<MercatoModule onExit={() => {}} />);
 
-    expect(screen.getByRole("heading", { name: "Il Mercato" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Speaking Il Mercato" })).toBeInTheDocument();
     for (const stall of STALLS) {
       expect(screen.getByRole("button", { name: new RegExp(stall.name) })).toBeInTheDocument();
     }
@@ -33,8 +33,8 @@ describe("Il Mercato", () => {
   it("counts scene words and dialogues out of storage", () => {
     render(<MercatoModule onExit={() => {}} />);
 
-    expect(screen.getByRole("button", { name: /Scene/ })).toHaveTextContent(`0 / ${TOTAL_SCENE_WORDS} words`);
-    expect(screen.getByRole("button", { name: /Dialoghi/ })).toHaveTextContent(`0 / ${TOTAL_DIALOGUES} dialogues`);
+    expect(screen.getByRole("button", { name: /Scenes\s+Le Scene/ })).toHaveTextContent(`0 / ${TOTAL_SCENE_WORDS} words`);
+    expect(screen.getByRole("button", { name: /Dialogues\s+Dialoghi/ })).toHaveTextContent(`0 / ${TOTAL_DIALOGUES} dialogues`);
   });
 
   it("moves both badges when storage says so", () => {
@@ -48,19 +48,19 @@ describe("Il Mercato", () => {
     });
     render(<MercatoModule onExit={() => {}} />);
 
-    expect(screen.getByRole("button", { name: /Scene/ })).toHaveTextContent(`1 / ${TOTAL_SCENE_WORDS} words`);
-    expect(screen.getByRole("button", { name: /Dialoghi/ })).toHaveTextContent(`1 / ${TOTAL_DIALOGUES} dialogues`);
+    expect(screen.getByRole("button", { name: /Scenes\s+Le Scene/ })).toHaveTextContent(`1 / ${TOTAL_SCENE_WORDS} words`);
+    expect(screen.getByRole("button", { name: /Dialogues\s+Dialoghi/ })).toHaveTextContent(`1 / ${TOTAL_DIALOGUES} dialogues`);
   });
 
   it("opens Le Scene and comes back to the market", async () => {
     const user = userEvent.setup();
     render(<MercatoModule onExit={() => {}} />);
 
-    await user.click(screen.getByRole("button", { name: /Scene/ }));
-    expect(screen.getByRole("heading", { name: "Le Scene" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Scenes\s+Le Scene/ }));
+    expect(screen.getByRole("heading", { name: "Scenes Le Scene" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
-    expect(screen.getByRole("heading", { name: "Il Mercato" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Speaking" }));
+    expect(screen.getByRole("heading", { name: "Speaking Il Mercato" })).toBeInTheDocument();
   });
 
   // The dialogues are unchanged behind this door, which is the whole claim
@@ -70,13 +70,13 @@ describe("Il Mercato", () => {
     const user = userEvent.setup();
     render(<MercatoModule onExit={() => {}} />);
 
-    await user.click(screen.getByRole("button", { name: /Dialoghi/ }));
+    await user.click(screen.getByRole("button", { name: /Dialogues\s+Dialoghi/ }));
     expect(screen.getByText("Due parole")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Il Mercato/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Speaking" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /All modules/ })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
-    expect(screen.getByRole("heading", { name: "Il Mercato" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Speaking" }));
+    expect(screen.getByRole("heading", { name: "Speaking Il Mercato" })).toBeInTheDocument();
   });
 
   // Meeting a word is not knowing it, and the badge counts knowing. So a
@@ -88,14 +88,14 @@ describe("Il Mercato", () => {
     const user = userEvent.setup();
     render(<MercatoModule onExit={() => {}} />);
 
-    await user.click(screen.getByRole("button", { name: /Scene/ }));
+    await user.click(screen.getByRole("button", { name: /Scenes\s+Le Scene/ }));
     await user.click(screen.getByRole("button", { name: new RegExp(SCENES[0].title) }));
     await user.click(screen.getByRole("button", { name: /Comincia/ }));
     await user.click(screen.getByRole("button", { name: /Ho capito/ }));
-    await user.click(screen.getByRole("button", { name: /Le Scene/ }));
-    await user.click(screen.getByRole("button", { name: /Il Mercato/ }));
+    await user.click(screen.getByRole("button", { name: "Scenes" }));
+    await user.click(screen.getByRole("button", { name: "Speaking" }));
 
-    expect(screen.getByRole("button", { name: /Scene/ })).toHaveTextContent(`0 / ${TOTAL_SCENE_WORDS} words`);
+    expect(screen.getByRole("button", { name: /Scenes\s+Le Scene/ })).toHaveTextContent(`0 / ${TOTAL_SCENE_WORDS} words`);
   });
 
   it("leaves for the city from the back link", async () => {
@@ -103,7 +103,7 @@ describe("Il Mercato", () => {
     const onExit = vi.fn();
     render(<MercatoModule onExit={onExit} />);
 
-    await user.click(screen.getByRole("button", { name: /La Città/ }));
+    await user.click(screen.getByRole("button", { name: "Home" }));
     expect(onExit).toHaveBeenCalled();
   });
 });

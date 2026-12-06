@@ -51,7 +51,8 @@ src/
     useLevel.js, LevelNote.jsx   The one level the learner is on, chosen once in Casa
                                   (modules/casa/LevelRow.jsx) and read by vocab, grammar,
                                   stories and conversations — which used to ask separately
-    TabBar.jsx                   The design's bottom tab bar — Città · Officina · Piazza · Casa — which replaced the hamburger switcher
+    TabBar.jsx                   The design's bottom tab bar — Home · Words · Review · Profile — which replaced the hamburger switcher
+    PlaceName.jsx                The two names every door carries: the English heading, and the Italian one under it
     stations.jsx                 Which hub a station lives in, so a district's front doors are declared rather than listed in a test
     shuffle.js, Postmark.jsx, PerforatedDivider.jsx, TopBar.jsx, SessionSummary.jsx,
     LevelPicker.jsx, TicketCard.jsx, TranslationToggle.jsx, LiveStatus.jsx, AnswerMark.jsx, AnswerStatus.jsx
@@ -716,6 +717,56 @@ What that translated into in the app:
   "tap to reveal" is a button too; before, flipping a card needed a mouse.
 - `SR_ONLY` in `src/shared/theme.js` is the visually-hidden style those
   pieces share, and the app shell wraps its content in a `<main>` landmark.
+
+## Every door says two things
+
+The city's places are Italian — L'Officina, Il Cantiere, La Piazza — and that
+was the whole of what a learner saw. Thirteen Italian proper names stood
+between her and the lesson, and none of them said what was behind it: `Il
+Cantiere` is grammar, `La Riserva` is the word list, `La Piazza` is review,
+and there is no way to know that from the name.
+
+So every navigation label now **leads with a plain English noun and keeps the
+Italian underneath as a subtitle**:
+
+```
+┌──────────────────┐
+│  🔧              │
+│  Words           │   ← the heading, English, NO lang attribute
+│  L'Officina      │   ← the subtitle, lang="it"
+│  34 / 600 words  │
+└──────────────────┘
+```
+
+Three things make that a rule rather than a style:
+
+- **The registries carry both.** `name` in `shared/districts.js`,
+  `modules/officina/benches.js` and `modules/mercato/stalls.js` is the English
+  noun and never carries `lang`; `italian` is the subtitle and always renders
+  inside `lang="it"`. There is no `lang` field any more — a flag meaning "this
+  string is Italian" can only be wrong once the string is English, and axe
+  cannot check it either way (`src/a11y.test.jsx` records that). Position says
+  it instead, and `districts.test.js` asserts the flag has not come back.
+- **The subtitle keeps the heading's ink, at full strength.**
+  `shared/PlaceName.jsx` takes the colour as an argument rather than
+  inheriting or defaulting it, because the surface under a bench card is a
+  flat accent fill and `CITY_ACCENTS` pairs exactly one ink with each. It is
+  told apart by size, weight and letter-spacing — never `opacity`, never
+  `TOKENS.inkSoft`, which is paired with the page and not with grape or lemon.
+  This is the 1.27:1 bug the accessibility section above tells the story of,
+  and the reason this is a component rather than a span at each call site.
+- **The accessible name is the pair.** A tile, a bench card and a stall card
+  are each one button, so pressing "L'Officina" is now pressing "Words
+  L'Officina". That composition is kept rather than papered over with an
+  `aria-label` of the English alone: WCAG 3.1.2 asks for a foreign phrase to
+  be *marked*, not removed. Every matcher in the suite names both halves, in
+  order — a matcher on "Words" alone would keep passing if the Italian
+  vanished, which is the one regression this layout can cause.
+
+Two surfaces take the English alone. The **tab bar** has no room for two
+lines: four tabs share 375px, and a second line in a 44px target is a wrap or
+a truncation. And a **back link** is one inline line, so it says where it
+goes — `← Words` — and leaves the Italian to the heading it lands on.
 
 ## Design notes
 

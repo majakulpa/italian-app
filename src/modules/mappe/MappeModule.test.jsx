@@ -86,9 +86,9 @@ describe("a mapping card", () => {
     const user = userEvent.setup();
     render(<MappeModule onExit={() => {}} />);
     await user.click(screen.getByRole("button", { name: /-cja/ }));
-    await user.click(screen.getByRole("button", { name: /Mappatura delle parole/ }));
+    await user.click(screen.getByRole("button", { name: "Word patterns" }));
 
-    expect(screen.getByRole("heading", { name: "Mappatura delle parole" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Word patterns Mappatura delle parole" })).toBeInTheDocument();
   });
 });
 
@@ -343,10 +343,10 @@ describe("the end of a run", () => {
     expect(screen.getByText("rewolucja")).toBeInTheDocument();
     expect(screen.getByText("1 / 6")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Mappatura delle parole/ }));
+    await user.click(screen.getByRole("button", { name: "Word patterns" }));
     await runThrough(user);
     await user.click(screen.getByRole("button", { name: "Back to the maps" }));
-    expect(screen.getByRole("heading", { name: "Mappatura delle parole" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Word patterns Mappatura delle parole" })).toBeInTheDocument();
   });
 });
 

@@ -84,9 +84,9 @@ describe("the collection", () => {
   it("leaves the module when asked", async () => {
     const user = userEvent.setup();
     let left = false;
-    render(<FalsiAmiciModule onExit={() => (left = true)} exitLabel="L'Officina" />);
+    render(<FalsiAmiciModule onExit={() => (left = true)} exitLabel="Words" />);
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
+    await user.click(screen.getByRole("button", { name: "Words" }));
     expect(left).toBe(true);
   });
 });
@@ -138,8 +138,8 @@ describe("the drill", () => {
     render(<FalsiAmiciModule onExit={() => {}} />);
     await openSet(user, mapSet);
 
-    await user.click(screen.getByRole("button", { name: /Falsi Amici/ }));
-    expect(screen.getByRole("heading", { name: "Falsi Amici" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "False friends" }));
+    expect(screen.getByRole("heading", { name: "False friends Falsi Amici" })).toBeInTheDocument();
   });
 });
 
@@ -267,7 +267,7 @@ describe("what walking into a trap records", () => {
     await answer(user, colazione.bait);
     await answer(user, colazione.bait);
     await user.click(screen.getByRole("button", { name: /^Next/ }));
-    await user.click(screen.getByRole("button", { name: /Falsi Amici/ }));
+    await user.click(screen.getByRole("button", { name: "False friends" }));
 
     expect(visible(new RegExp(`1 of ${FALSI_AMICI.length} have caught you`))).toBeInTheDocument();
   });
@@ -310,10 +310,10 @@ describe("the end of a run", () => {
     await user.click(screen.getByRole("button", { name: /Run it again/ }));
     expect(visible(/1 \/ 5/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Falsi Amici/ }));
+    await user.click(screen.getByRole("button", { name: "False friends" }));
     await runThrough(user, (trap) => trap.say.it);
     await user.click(screen.getByRole("button", { name: /Back to the collection/ }));
-    expect(screen.getByRole("heading", { name: "Falsi Amici" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "False friends Falsi Amici" })).toBeInTheDocument();
   });
 });
 

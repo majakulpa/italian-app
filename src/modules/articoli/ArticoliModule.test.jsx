@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ArticoliModule from "./ArticoliModule.jsx";
 import { announce, judge, LOCATED } from "./feedback.js";
@@ -39,7 +39,11 @@ describe("the strand list", () => {
   it("opens on the design's own heading and its Italian line", () => {
     render(<ArticoliModule onExit={() => {}} />);
 
-    expect(screen.getByRole("heading", { name: "Gli Articoli" })).toHaveAttribute("lang", "it");
+    // English heading, Italian subtitle — and the heading itself must not
+    // claim to be Italian.
+    const heading = screen.getByRole("heading", { name: "Articles Gli Articoli" });
+    expect(heading).not.toHaveAttribute("lang");
+    expect(within(heading).getByText("Gli Articoli")).toHaveAttribute("lang", "it");
     expect(screen.getByText("Il polacco non ne ha. Per questo non smette mai di comparire.")).toHaveAttribute("lang", "it");
   });
 
@@ -98,9 +102,9 @@ describe("the strand list", () => {
   it("goes back the way it was opened", async () => {
     const user = userEvent.setup();
     let left = false;
-    render(<ArticoliModule onExit={() => (left = true)} exitLabel="L'Officina" />);
+    render(<ArticoliModule onExit={() => (left = true)} exitLabel="Words" />);
 
-    await user.click(screen.getByRole("button", { name: /L'Officina/ }));
+    await user.click(screen.getByRole("button", { name: "Words" }));
     expect(left).toBe(true);
   });
 });
@@ -127,8 +131,8 @@ describe("the teaching card", () => {
     render(<ArticoliModule onExit={() => {}} />);
 
     await user.click(screen.getByRole("button", { name: new RegExp(determinativo.name) }));
-    await user.click(screen.getByRole("button", { name: /Gli Articoli/ }));
-    expect(screen.getByRole("heading", { name: "Gli Articoli" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Articles" }));
+    expect(screen.getByRole("heading", { name: "Articles Gli Articoli" })).toBeInTheDocument();
   });
 });
 
@@ -297,8 +301,8 @@ describe("the drill", () => {
     render(<ArticoliModule onExit={() => {}} />);
     await openStrand(user);
 
-    await user.click(screen.getByRole("button", { name: /Gli Articoli/ }));
-    expect(screen.getByRole("heading", { name: "Gli Articoli" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Articles" }));
+    expect(screen.getByRole("heading", { name: "Articles Gli Articoli" })).toBeInTheDocument();
   });
 
   // The header of Verdict claims the card and the live region "say the same

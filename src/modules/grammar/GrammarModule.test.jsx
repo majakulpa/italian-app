@@ -65,7 +65,7 @@ describe("GrammarHome", () => {
 
     expect(screen.getByText("Intermedio")).toHaveAttribute("lang", "it");
     expect(screen.getByText(/change your level in/)).toHaveTextContent(
-      "B1 Intermedio · change your level in Casa",
+      "B1 Intermedio · change your level in Profile",
     );
     expect(screen.queryByRole("button", { name: /Principiante/ })).not.toBeInTheDocument();
   });

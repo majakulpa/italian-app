@@ -212,7 +212,7 @@ describe("the end of a round", () => {
 
     await answer(user, "essere");
     await user.click(screen.getByRole("button", { name: /See how it went/ }));
-    await user.click(screen.getByRole("button", { name: /Back to La Riserva/ }));
+    await user.click(screen.getByRole("button", { name: /Back to the word list/ }));
 
     // The band is still open — coming back from a round must not shut the
     // door you went through — so the sentence is already on screen.

@@ -121,6 +121,14 @@ function wordsKnown(progress) {
 // encodes is the one worth keeping — a route without a module has to *say*
 // that it counts nothing, rather than being handed a MODULE_STATS entry over
 // keys nothing writes, which is the mistake the `met` word state was.
+//
+// `name` is the English noun the card leads with and NEVER carries `lang`;
+// `italian` is the subtitle under it and ALWAYS renders inside `lang="it"`.
+// A bench whose name is already English has no `italian` — "Vocabulary" is
+// the one, and giving it a made-up Italian second name to fill the slot
+// would be decoration. This replaced a `lang: "it"` flag per bench, which
+// was a field that could only ever be wrong once the name it described was
+// English. districts.test.js pins that no station carries one.
 export const BENCHES = [
   {
     id: "vocab",
@@ -137,8 +145,8 @@ export const BENCHES = [
   {
     id: "mappe",
     hub: "officina",
-    name: "Mappatura delle parole",
-    lang: "it",
+    name: "Word patterns",
+    italian: "Mappatura delle parole",
     module: "mappe",
     route: "mappe",
     accent: "lemon",
@@ -151,8 +159,8 @@ export const BENCHES = [
   {
     id: "riserva",
     hub: "officina",
-    name: "La Riserva",
-    lang: "it",
+    name: "Word list",
+    italian: "La Riserva",
     // A module, where it used to be `module: null, view: true`. The comment
     // above `route` said a view was one that "keeps none of its own" progress
     // and that giving it a MODULE_STATS entry "would have meant inventing keys
@@ -173,8 +181,8 @@ export const BENCHES = [
   {
     id: "articoli",
     hub: "officina",
-    name: "Gli Articoli",
-    lang: "it",
+    name: "Articles",
+    italian: "Gli Articoli",
     module: "articoli",
     route: "articoli",
     accent: "tomato",
@@ -186,8 +194,8 @@ export const BENCHES = [
   {
     id: "falsi-amici",
     hub: "officina",
-    name: "Falsi Amici",
-    lang: "it",
+    name: "False friends",
+    italian: "Falsi Amici",
     module: "falsi-amici",
     route: "falsi-amici",
     accent: "grape",

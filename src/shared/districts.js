@@ -56,10 +56,25 @@ import { STATIONS } from "./stations.js";
 //
 // La Piazza sits in the middle with a street to each of the other four,
 // because review is the thing every district feeds and returns to.
+//
+// ── Two names, and which is which ───────────────────────────────────────
+// `name` is the English noun the tile leads with and is what the place is
+// *for*; `italian` is what it is called, drawn underneath as a subtitle.
+// Thirteen Italian proper names used to stand between the learner and the
+// lesson — "Il Cantiere" tells you nothing about grammar until somebody has
+// told you — so the English goes first and the Italian stays, marked, below
+// it. The rule the fields encode: `name` NEVER carries `lang`, `italian`
+// ALWAYS renders inside `lang="it"`.
+//
+// There is deliberately no `lang` flag on a district, and there never will
+// be: a flag meaning "this string is Italian" can only be wrong once the
+// string is English. benches.js and stalls.js dropped theirs for the same
+// reason. districts.test.js pins both halves.
 export const DISTRICTS = [
   {
     id: "officina",
-    name: "L'Officina",
+    name: "Words",
+    italian: "L'Officina",
     // The workshop hub (modules/officina), not a module: it holds no content
     // of its own, and the benches inside it open the modules that do. Its
     // `module` stays `vocab` because that is what the tile counts — the words
@@ -76,7 +91,8 @@ export const DISTRICTS = [
   },
   {
     id: "cantiere",
-    name: "Il Cantiere",
+    name: "Grammar",
+    italian: "Il Cantiere",
     route: "grammar",
     module: "grammar",
     accent: "azzurro",
@@ -88,7 +104,8 @@ export const DISTRICTS = [
   },
   {
     id: "piazza",
-    name: "La Piazza",
+    name: "Review",
+    italian: "La Piazza",
     route: "review",
     module: null,
     accent: "pistachio",
@@ -102,7 +119,8 @@ export const DISTRICTS = [
   },
   {
     id: "mercato",
-    name: "Il Mercato",
+    name: "Speaking",
+    italian: "Il Mercato",
     // A hub, like L'Officina, and for the same reason: the district holds Le
     // Scene and the guided dialogues, so it has two front doors and cannot
     // route straight at either. Its `module` stays `conversations` because
@@ -121,7 +139,8 @@ export const DISTRICTS = [
   },
   {
     id: "cinema",
-    name: "Il Cinema",
+    name: "Reading",
+    italian: "Il Cinema",
     route: "stories",
     module: "stories",
     accent: "bubble",
@@ -181,7 +200,7 @@ function lockFor(district, { due }) {
   if (district.id === "piazza" && due === 0) {
     return {
       short: "nothing due yet",
-      why: "Opens the moment a word is waiting. Answer anything in L'Officina or Il Cantiere and the first ones come back tomorrow.",
+      why: "Opens the moment a word is waiting. Answer anything in Words or Grammar and the first ones come back tomorrow.",
     };
   }
 

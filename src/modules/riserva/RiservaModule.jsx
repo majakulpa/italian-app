@@ -10,6 +10,7 @@ import WordDetail from "./WordDetail.jsx";
 import DrillRound, { DrillSummary, fasciaLabel } from "./DrillRound.jsx";
 import { drillRound, unmetCount, ROUND_SIZE } from "./drill.js";
 import LiveStatus from "../../shared/LiveStatus.jsx";
+import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 
 // La Riserva — L'Officina's grid of the 2,000, and design screen 10.
 //
@@ -352,8 +353,7 @@ function Band({ band, fascia, index, unmet, selected, drained, onSelect, onOpenW
               </button>
             ) : (
               <p style={{ margin: "0 0 12px", lineHeight: 1.6, color: TOKENS.ink }}>
-                You have met every word written down in this band.{" "}
-                <span lang="it">La Piazza</span> is where they come back.
+                You have met every word written down in this band. Review is where they come back.
               </p>
             ))}
 
@@ -532,8 +532,11 @@ export default function RiservaModule({ onExit, exitLabel = "All modules" }) {
       </LiveStatus>
 
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 14 }}>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 34, fontWeight: 600, color: TOKENS.ink, margin: 0 }}>
-          La Riserva
+        <h1 style={{ fontFamily: SERIF, fontSize: 34, fontWeight: 600, color: TOKENS.ink, margin: 0 }}>
+          Word list
+          <ItalianSubtitle color={TOKENS.ink} size={17} marginTop={3}>
+            La Riserva
+          </ItalianSubtitle>
         </h1>
         <span
           style={{

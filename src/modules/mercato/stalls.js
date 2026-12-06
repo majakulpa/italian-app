@@ -38,12 +38,18 @@ function dialoguesDone(progress) {
   return { done, total, unit: "dialogues" };
 }
 
+// ── The two names ───────────────────────────────────────────────────────
+// `name` is the English noun, `italian` the subtitle under it, exactly as
+// benches.js states it. The scenes stall used to be called `Scene` here
+// while ScenesModule's own <h1> said `Le Scene` — one place, two spellings,
+// neither of them the other's subtitle. The stall is "Scenes" now and its
+// Italian is "Le Scene" on both surfaces.
 export const STALLS = [
   {
     id: "scenes",
     hub: "mercato",
-    name: "Scene",
-    lang: "it",
+    name: "Scenes",
+    italian: "Le Scene",
     module: "scenes",
     route: "scenes",
     // The district's own hue, and the design's: the phase meter across screens
@@ -57,8 +63,8 @@ export const STALLS = [
   {
     id: "dialoghi",
     hub: "mercato",
-    name: "Dialoghi",
-    lang: "it",
+    name: "Dialogues",
+    italian: "Dialoghi",
     module: "conversations",
     route: "conversations",
     accent: "azzurro",

@@ -59,7 +59,7 @@ describe("VocabHome", () => {
 
     expect(screen.getByText("Elementare")).toHaveAttribute("lang", "it");
     expect(screen.getByText(/change your level in/)).toHaveTextContent(
-      "A2 Elementare · change your level in Casa",
+      "A2 Elementare · change your level in Profile",
     );
     expect(screen.queryByRole("button", { name: /Principiante/ })).not.toBeInTheDocument();
   });

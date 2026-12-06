@@ -234,7 +234,7 @@ export default function DrillRound({ fascia, queue, onGrade, onDone, onBack }) {
 
   return (
     <>
-      <BackLink label={<span lang="it">La Riserva</span>} onClick={onBack} />
+      <BackLink label="Word list" onClick={onBack} />
 
       {/* Mounted for the life of the screen and empty until there is a
           verdict — see LiveStatus.jsx. A region that appears with its text
@@ -374,16 +374,12 @@ export function DrillSummary({ fascia, results, onBack }) {
       <div style={{ ...citySurface(), padding: "14px 16px", marginBottom: 18 }}>
         <Eyebrow style={{ color: TOKENS.inkSoft }}>Where they went</Eyebrow>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink, margin: "8px 0 0", lineHeight: 1.55 }}>
-          Every one of these is in the queue now. <span lang="it">La Piazza</span> is what brings them back — this bench
-          only ever meets a word for the first time.
+          Every one of these is in the queue now. Review is what brings them back — this bench only ever meets a word
+          for the first time.
         </p>
       </div>
 
-      <PrimaryButton onClick={onBack}>
-        <span>
-          Back to <span lang="it">La Riserva</span>
-        </span>
-      </PrimaryButton>
+      <PrimaryButton onClick={onBack}>Back to the word list</PrimaryButton>
     </>
   );
 }

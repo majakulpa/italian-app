@@ -15,6 +15,7 @@ import {
 import LiveStatus from "../../shared/LiveStatus.jsx";
 import AnswerMark from "../../shared/AnswerMark.jsx";
 import { judge, announce, ATTEMPTS } from "./feedback.js";
+import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 
 // Falsi Amici — the last of L'Officina's workbenches, and the one that had
 // nothing behind it until now. Mappatura delle parole has returned a `kind: "trap"` verdict
@@ -207,11 +208,17 @@ function FalsiAmiciHome({ progress, onPractise, onExit, exitLabel }) {
       <BackLink label={exitLabel} onClick={onExit} />
 
       <div style={{ textAlign: "center", margin: "18px 0 22px" }}>
+        {/* The hub this bench sits in, both names on one line: an eyebrow
+            has no room for a subtitle under it, and the separator stays
+            outside the marked span because a middot is not Italian. */}
         <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
-          <span lang="it">L&rsquo;Officina</span>
+          Words &middot; <span lang="it">L&rsquo;Officina</span>
         </Eyebrow>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
-          Falsi Amici
+        <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+          False friends
+          <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+            Falsi Amici
+          </ItalianSubtitle>
         </h1>
         {/* The Italian line, glossed underneath — the learner is a beginner,
             and an untranslated subtitle is decoration rather than the course.
@@ -252,7 +259,7 @@ function FalsiAmiciHome({ progress, onPractise, onExit, exitLabel }) {
 function SetBar({ set, onBack }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-      <BackLink label="Falsi Amici" onClick={onBack} />
+      <BackLink label="False friends" onClick={onBack} />
       <p style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1, color: TOKENS.inkSoft, margin: 0 }}>{set.name}</p>
     </div>
   );

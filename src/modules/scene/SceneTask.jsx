@@ -217,7 +217,7 @@ function Bubble({ scene, who, text, pending = false }) {
 // is the plain wording plan S1 asks for: no category, no explanation of what
 // a classifier is, and no suggestion that she said something wrong.
 const PROBLEMS = {
-  key: "That key was turned down. Set a working one in Casa, on the fourth tab.",
+  key: "That key was turned down. Set a working one in Profile, on the fourth tab.",
   retry: "That did not get through. Your words are back in the box — send them again.",
   refused: "The partner could not continue this scene. Your words are back in the box; try saying it another way.",
   failed: "Something went wrong on the way there. Your words are back in the box — send them again.",

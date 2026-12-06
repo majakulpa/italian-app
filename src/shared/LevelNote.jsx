@@ -15,9 +15,15 @@ const MONO = "'IBM Plex Mono', monospace";
 // are others. So every screen the setting narrows states the setting's value
 // *and* its address.
 //
-// Not a link. Casa is a tab, and these modules are reached from the city map
-// and from L'Officina — none of them is handed a route to Casa, and the tab
+// Not a link. Profile is a tab, and these modules are reached from the city
+// map and from L'Officina — none of them is handed a route to it, and the tab
 // bar is permanently on screen anyway, which is the shorter way there.
+//
+// It names the tab by its English heading, not by "Casa". The tab bar carries
+// the English word alone (TabBar.jsx takes no subtitle — four tabs at 375px
+// have no room for two lines), so "Casa" is the one place name a learner
+// cannot read off the bar she is being sent to. An address has to match the
+// door it points at.
 //
 // Drawn as one of La Città's mono line-markers rather than prose, because
 // that is what it is: the level reads as a metro line everywhere else in the
@@ -35,9 +41,11 @@ export default function LevelNote({ level }) {
         fontWeight: 600,
         // 0.6, not the 1.2-1.6 the city's other mono eyebrows use: at 1.2 the
         // whole line is 335px, which is exactly the content width at 375px,
-        // so it wrapped and left "Casa" alone on a second line. It still
-        // wraps on a narrower phone, and that is fine — what it must not do
-        // is wrap on the viewport the design is drawn for.
+        // so it wrapped and left the tab name alone on a second line. It
+        // still wraps on a narrower phone, and that is fine — what it must
+        // not do is wrap on the viewport the design is drawn for. "Profile"
+        // is three characters longer than the "Casa" this said first, so the
+        // 375px measurement was taken again after the rename.
         letterSpacing: 0.6,
         lineHeight: 1.7,
         color: TOKENS.inkSoft,
@@ -47,7 +55,7 @@ export default function LevelNote({ level }) {
       <span style={{ color: level.accentDeep, textTransform: "uppercase" }}>
         {level.label} <span lang="it">{level.name}</span>
       </span>{" "}
-      · change your level in <span lang="it">Casa</span>
+      · change your level in Profile
     </p>
   );
 }

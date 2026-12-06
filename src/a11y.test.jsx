@@ -110,7 +110,7 @@ describe("the app shell", () => {
   it("has an accessible tab bar over a module, with a tab other than the map current", async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Officina" }));
+    await user.click(screen.getByRole("button", { name: "Words" }));
     await user.click(screen.getByRole("button", { name: /Vocabulary/ }));
     await expectNoViolations(container, { fragment: false });
   });
@@ -120,7 +120,7 @@ describe("the app shell", () => {
   it("has an accessible Casa before the curve exists, settings and all", async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Casa" }));
+    await user.click(screen.getByRole("button", { name: "Profile" }));
     await expectNoViolations(container, { fragment: false });
   });
 
@@ -131,7 +131,7 @@ describe("the app shell", () => {
     ]);
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Casa" }));
+    await user.click(screen.getByRole("button", { name: "Profile" }));
     expect(screen.getByRole("img", { name: /^Coverage from/ })).toBeInTheDocument();
     await expectNoViolations(container, { fragment: false });
   });
@@ -146,7 +146,7 @@ describe("the app shell", () => {
     await saveSceneKey(FAKE_KEY, "4821");
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Casa" }));
+    await user.click(screen.getByRole("button", { name: "Profile" }));
     expect(screen.getByRole("button", { name: "Remove the key" })).toBeInTheDocument();
     await expectNoViolations(container, { fragment: false });
   });
@@ -160,7 +160,7 @@ describe("the app shell", () => {
     saveProgress({ words: Object.fromEntries(stageOne.slice(0, 4).map((key) => [`stage-evidence:${key}`, "produced"])), schedule: {} });
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Casa" }));
+    await user.click(screen.getByRole("button", { name: "Profile" }));
     await user.click(screen.getByRole("button", { name: /Lo Stadio/ }));
     expect(screen.getByText("You are here · 0 of 4 items")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Perché vedi/ })).toBeInTheDocument();
@@ -171,16 +171,26 @@ describe("the app shell", () => {
     }
   });
 
-  it("marks the tab labels and Casa's heading as Italian", async () => {
+  // This used to assert the opposite — that each of the four tab labels
+  // carried lang="it" — and it was right to, because they were Italian. The
+  // bar takes the English noun alone now (shared/TabBar.jsx argues why: four
+  // tabs cannot each carry two lines at 375px), so what has to be checked is
+  // the absence. A label left marked `lang="it"` would have a screen reader
+  // read "Words" with Italian phonetics, and the note at the end of this file
+  // records that axe cannot tell what language a string is in — so nothing
+  // else in the repo would notice.
+  it("leaves the English tab labels unmarked, and marks only the Italian half of Casa's heading", async () => {
     const user = userEvent.setup();
     render(<App />);
     const bar = screen.getByRole("navigation", { name: "Sections" });
-    for (const label of ["Città", "Officina", "Piazza", "Casa"]) {
-      expect(within(bar).getByText(label).closest("[lang]")).toHaveAttribute("lang", "it");
+    for (const label of ["Home", "Words", "Review", "Profile"]) {
+      expect(within(bar).getByText(label).closest("[lang]"), label).toBeNull();
     }
 
-    await user.click(within(bar).getByRole("button", { name: "Casa" }));
-    expect(screen.getByRole("heading", { level: 1, name: "Casa" })).toHaveAttribute("lang", "it");
+    await user.click(within(bar).getByRole("button", { name: "Profile" }));
+    const heading = screen.getByRole("heading", { level: 1, name: "Profile Casa" });
+    expect(heading).not.toHaveAttribute("lang");
+    expect(within(heading).getByText("Casa")).toHaveAttribute("lang", "it");
   });
 
   it("has an accessible city map with progress on it and La Piazza open", async () => {
@@ -215,7 +225,7 @@ describe("the city map", () => {
     saveProgress({ words: {}, schedule: {} });
     render(<App />);
 
-    const piazza = screen.getByRole("button", { name: /La Piazza/ });
+    const piazza = screen.getByRole("button", { name: /Review\s+La Piazza/ });
     expect(piazza).toHaveAttribute("aria-disabled", "true");
     expect(piazza).not.toBeDisabled();
 
@@ -226,8 +236,10 @@ describe("the city map", () => {
   it("leaves no district out of the tab order, open or shut", () => {
     render(<App />);
 
-    for (const { name } of DISTRICTS) {
-      const tile = screen.getByRole("button", { name: new RegExp(name) });
+    // Both names, because two of the English nouns — Words and Review — are
+    // also tab labels, so the English half alone resolves to two buttons.
+    for (const { name, italian } of DISTRICTS) {
+      const tile = screen.getByRole("button", { name: new RegExp(`${name}\\s+${italian}`) });
       tile.focus();
       expect(document.activeElement, name).toBe(tile);
     }
@@ -489,7 +501,7 @@ describe("Le Scene", () => {
 
   const userEventType = (user, text) => user.type(screen.getByRole("textbox"), text);
 
-  const scenes = () => render(<ScenesModule onExit={() => {}} exitLabel="Il Mercato" onCasa={() => {}} />);
+  const scenes = () => render(<ScenesModule onExit={() => {}} exitLabel="Speaking" onCasa={() => {}} />);
 
   it("has an accessible list of scenes", async () => {
     const { container } = scenes();
@@ -554,7 +566,7 @@ describe("Le Scene", () => {
 
     const user = userEvent.setup();
     const { container } = render(
-      <ScenesModule onExit={() => {}} exitLabel="Il Mercato" onCasa={() => {}} createClient={() => scenePartnerStub()} />,
+      <ScenesModule onExit={() => {}} exitLabel="Speaking" onCasa={() => {}} createClient={() => scenePartnerStub()} />,
     );
     await toPhase(user, "task");
     await expectNoViolations(container);
@@ -575,7 +587,7 @@ describe("Le Scene", () => {
 
     const user = userEvent.setup();
     const { container } = render(
-      <ScenesModule onExit={() => {}} exitLabel="Il Mercato" onCasa={() => {}} createClient={() => scenePartnerStub()} />,
+      <ScenesModule onExit={() => {}} exitLabel="Speaking" onCasa={() => {}} createClient={() => scenePartnerStub()} />,
     );
     await toPhase(user, "task");
     await user.click(screen.getByRole("button", { name: "Ho finito" }));
@@ -1056,14 +1068,25 @@ describe("the review session", () => {
 describe("Italian text is marked as Italian", () => {
   const italianAncestor = (node) => node.closest('[lang="it"]');
 
-  it("marks the district names on the map, which are Italian place names", () => {
+  // This test used to say every district name on the map was Italian, and
+  // it was right: they all were. A tile leads with an English noun now and
+  // carries the Italian underneath, so what has to be checked is that each
+  // half says what it is — and the English half is the one that can now be
+  // wrong, since nothing but this notices a `lang="it"` on "Words".
+  it("leaves the English district names unmarked and marks the Italian ones under them", () => {
     render(<App />);
 
-    // A shut district's name appears twice — on its tile and in the note
-    // stating what opens it — and both are Italian.
-    for (const { name } of DISTRICTS) {
+    for (const { name, italian } of DISTRICTS) {
+      // The English noun turns up on the tile, in the tab bar for two of
+      // them, and in the shut-door note for a locked one. None may be
+      // marked Italian.
       for (const label of screen.getAllByText(name)) {
-        expect(italianAncestor(label), name).not.toBeNull();
+        expect(italianAncestor(label), name).toBeNull();
+      }
+      // The Italian name turns up on the tile, and again in the note under a
+      // shut district. Every one of them is marked.
+      for (const label of screen.getAllByText(italian)) {
+        expect(italianAncestor(label), italian).not.toBeNull();
       }
     }
     // The counts beside them are English, and must not claim otherwise.
@@ -1128,23 +1151,48 @@ describe("Italian text is marked as Italian", () => {
   // Five bench names on one screen, four of them Italian and one of them
   // English — so this is a place the marking can be wrong in two directions,
   // and both are checked.
-  it("marks the Italian bench names in L'Officina, and leaves the English one alone", () => {
+  it("leaves every English bench name unmarked in L'Officina, and marks the Italian one under it", () => {
     render(<OfficinaModule onExit={() => {}} />);
 
     for (const bench of BENCHES) {
-      const name = screen.getByText(bench.name);
-      expect(name.closest("[lang]")?.getAttribute("lang") ?? null, bench.id).toBe(bench.lang ?? null);
+      // The English heading. `lang` on this would be the defect the rename
+      // makes possible, and the one axe cannot see.
+      expect(screen.getByText(bench.name).closest("[lang]"), bench.id).toBeNull();
+
+      // And the Italian subtitle under it, where there is one. "Vocabulary"
+      // has none — benches.js says why — so the absence is asserted rather
+      // than an empty marked span being tolerated.
+      if (bench.italian) {
+        expect(screen.getByText(bench.italian).closest("[lang]"), bench.id).toHaveAttribute("lang", "it");
+      } else {
+        // Nothing at all rather than an empty <span lang="it">, which is what
+        // a subtitle rendered unconditionally would leave behind.
+        expect(screen.getByText(bench.name).nextElementSibling, bench.id).toBeNull();
+      }
     }
+
+    // The loop above would pass vacuously if every bench lost its Italian
+    // name, which is the regression this change can cause.
+    expect(BENCHES.filter((bench) => bench.italian).map((bench) => bench.id)).toEqual([
+      "mappe",
+      "riserva",
+      "articoli",
+      "falsi-amici",
+    ]);
     expect(italianAncestor(screen.getByText("Qui si smontano le parole."))).not.toBeNull();
   });
 
-  it("marks the Italian stall names in Il Mercato, and its Italian subtitle", () => {
+  it("leaves the English stall names unmarked in Il Mercato, and marks the Italian ones under them", () => {
     render(<MercatoModule onExit={() => {}} onCasa={() => {}} />);
 
     for (const stall of STALLS) {
-      const name = screen.getByText(stall.name);
-      expect(name.closest("[lang]")?.getAttribute("lang") ?? null, stall.id).toBe(stall.lang ?? null);
+      expect(screen.getByText(stall.name).closest("[lang]"), stall.id).toBeNull();
+      expect(screen.getByText(stall.italian).closest("[lang]"), stall.id).toHaveAttribute("lang", "it");
     }
+
+    // Both stalls carry an Italian name, so unlike the benches there is no
+    // exempt case here — and that is itself worth pinning.
+    expect(STALLS.every((stall) => stall.italian)).toBe(true);
     expect(italianAncestor(screen.getByText("Qui si parla con qualcuno."))).not.toBeNull();
   });
 
@@ -1154,7 +1202,7 @@ describe("Italian text is marked as Italian", () => {
   it("marks the Italian and the Polish through a whole scene", async () => {
     const user = userEvent.setup();
     const verdura = SCENES[0];
-    render(<ScenesModule onExit={() => {}} exitLabel="Il Mercato" onCasa={() => {}} />);
+    render(<ScenesModule onExit={() => {}} exitLabel="Speaking" onCasa={() => {}} />);
 
     // The list: an Italian title and an English ability side by side.
     expect(italianAncestor(screen.getByText(verdura.title))).not.toBeNull();
@@ -1364,7 +1412,7 @@ describe("keyboard reachability", () => {
   it("leaves no interactive control out of the tab order", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: /Il Cantiere/ }));
+    await user.click(screen.getByRole("button", { name: /Grammar\s+Il Cantiere/ }));
     await user.click(screen.getAllByRole("button", { name: /Learn/ })[0]);
 
     const controls = screen.getAllByRole("button");

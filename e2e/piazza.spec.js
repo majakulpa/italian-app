@@ -23,9 +23,9 @@ function countBeside(page, label) {
 test.describe("La Piazza — fresh account", () => {
   test("renders the empty state as itself, with one way out", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Piazza");
+    await pressTab(page, "Review");
 
-    await expect(page.getByRole("heading", { level: 1, name: "La Piazza" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Review\s+La Piazza/ })).toBeVisible();
     await expect(page.getByText("Nothing due")).toBeVisible();
     await expect(page.getByText(/Everything you have studied is scheduled for a later day/)).toBeVisible();
 
@@ -35,7 +35,7 @@ test.describe("La Piazza — fresh account", () => {
     await expect(page.getByText(/items waiting/)).toHaveCount(0);
 
     await page.getByRole("button", { name: /Back to the city/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "La Città" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Home\s+La Città/ })).toBeVisible();
   });
 });
 
@@ -51,17 +51,17 @@ test.describe("La Piazza — one item due", () => {
     // (shared/districts.js:180) fires only when due === 0, and this is the
     // same count the landing shows — the badge and the round it opens can
     // never say different numbers (srs.js dueCount).
-    const tile = page.getByRole("button", { name: /La Piazza/ });
+    const tile = page.getByRole("button", { name: /Review\s+La Piazza/ });
     await expect(tile).not.toHaveAttribute("aria-disabled", "true");
 
-    await pressTab(page, "Piazza");
+    await pressTab(page, "Review");
     await expect(page.getByText("item waiting")).toBeVisible();
     await expect(page.getByRole("button", { name: /Start the round/ })).toBeVisible();
   });
 
   test("a wrong answer is located, Check again, then the round's summary", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Piazza");
+    await pressTab(page, "Review");
     await page.getByRole("button", { name: /Start the round/ }).click();
 
     await expect(page.getByText("1 / 1")).toBeVisible();
@@ -110,13 +110,13 @@ test.describe("La Piazza — one item due", () => {
     await expect(countBeside(page, "coming back")).toHaveText("1");
     await expect(page.getByText("Worth another look")).toBeVisible();
 
-    await page.getByRole("button", { name: /Back to La Piazza/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "La Piazza" })).toBeVisible();
+    await page.getByRole("button", { name: /Back to Review/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Review\s+La Piazza/ })).toBeVisible();
   });
 
   test("Show me reveals the answer and never promotes", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Piazza");
+    await pressTab(page, "Review");
     await page.getByRole("button", { name: /Start the round/ }).click();
 
     // The negative control, before pressing anything: the answer is NOT on

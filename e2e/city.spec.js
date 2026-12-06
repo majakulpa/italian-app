@@ -5,12 +5,16 @@ import { test, expect, openCity, pressTab } from "./fixtures.js";
 // (Dashboard.jsx:224), so its accessible name concatenates every text node
 // inside it: the district name, then its fraction. These are regexes because
 // the fraction is live — it moves the moment anything is answered.
+// Both names are written into every pattern, in order, with the count after
+// them. A pattern on the English noun alone would keep passing with the
+// Italian subtitle deleted, which is the one regression this layout can
+// cause; a pattern on the Italian alone would no longer find the tile at all.
 const DISTRICTS = [
-  { name: /L'Officina/, fresh: /L'Officina\s+0 \/ 120 words/ },
-  { name: /Il Cantiere/, fresh: /Il Cantiere\s+0 \/ 160 drills/ },
-  { name: /Il Mercato/, fresh: /Il Mercato\s+0 \/ 10 dialogues/ },
-  { name: /Il Cinema/, fresh: /Il Cinema\s+0 \/ 10 stories/ },
-  { name: /La Piazza/, fresh: /La Piazza\s+locked, nothing due yet/ },
+  { name: /Words\s+L'Officina/, fresh: /Words\s+L'Officina\s+0 \/ 120 words/ },
+  { name: /Grammar\s+Il Cantiere/, fresh: /Grammar\s+Il Cantiere\s+0 \/ 160 drills/ },
+  { name: /Speaking\s+Il Mercato/, fresh: /Speaking\s+Il Mercato\s+0 \/ 10 dialogues/ },
+  { name: /Reading\s+Il Cinema/, fresh: /Reading\s+Il Cinema\s+0 \/ 10 stories/ },
+  { name: /Review\s+La Piazza/, fresh: /Review\s+La Piazza\s+locked, nothing due yet/ },
 ];
 
 test.describe("La Città", () => {
@@ -34,7 +38,7 @@ test.describe("La Città", () => {
   test("La Piazza is announced as locked, stays focusable, and does nothing when pressed", async ({ page }) => {
     await openCity(page);
 
-    const piazza = page.getByRole("button", { name: /La Piazza/ });
+    const piazza = page.getByRole("button", { name: /Review\s+La Piazza/ });
 
     await expect(piazza).toHaveAttribute("aria-disabled", "true");
 
@@ -56,42 +60,42 @@ test.describe("La Città", () => {
     // Activated from the keyboard, the way the focusability above makes
     // possible — and the way a learner who tabbed onto it would.
     await piazza.press("Enter");
-    await expect(page.getByRole("heading", { level: 1, name: "La Città" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Home\s+La Città/ })).toBeVisible();
 
     // And the map says what the padlock is waiting on, rather than leaving a
     // padlock to explain itself.
     await expect(page.getByRole("heading", { level: 2, name: "Shut for now" })).toBeVisible();
   });
 
-  // Route -> current tab, from shared/TabBar.jsx. Città is current on the map
+  // Route -> current tab, from shared/TabBar.jsx. Home is current on the map
   // AND on grammar, stories and mercato, because those are districts of the
   // city rather than places of their own.
-  test("the tab bar marks the current section, and Il Cantiere keeps Città current", async ({ page }) => {
+  test("the tab bar marks the current section, and Il Cantiere keeps Home current", async ({ page }) => {
     await openCity(page);
 
     const nav = page.getByRole("navigation", { name: "Sections" });
-    await expect(nav.getByRole("button", { name: "Città" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     // Il Cantiere is reached from the map tile only — there is no Grammar tab
     // (App.jsx:112) — and it is a district, so Città stays current.
-    await page.getByRole("button", { name: /Il Cantiere/ }).click();
+    await page.getByRole("button", { name: /Grammar\s+Il Cantiere/ }).click();
     // The district is called Il Cantiere on the map; the module's own h1 is
     // "Grammar" (GrammarModule.jsx:132). They are deliberately different
     // names for the same place, so this asserts the one the screen prints.
     await expect(page.getByRole("heading", { level: 1, name: "Grammar" })).toBeVisible();
     // Re-resolved from `page`: App.jsx:96 is <main key={visit}>, so the move
     // above remounted everything and an earlier locator would be detached.
-    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Città" })).toHaveAttribute(
+    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Home" })).toHaveAttribute(
       "aria-current",
       "page",
     );
 
-    await pressTab(page, "Officina");
-    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Officina" })).toHaveAttribute(
+    await pressTab(page, "Words");
+    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Words" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Città" })).not.toHaveAttribute(
+    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Home" })).not.toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -104,7 +108,7 @@ test.describe("La Città", () => {
     await openCity(page);
 
     const nav = page.getByRole("navigation", { name: "Sections" });
-    for (const label of ["Città", "Officina", "Piazza", "Casa"]) {
+    for (const label of ["Home", "Words", "Review", "Profile"]) {
       await expect(nav.getByRole("button", { name: label })).toBeEnabled();
     }
   });

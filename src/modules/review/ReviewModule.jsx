@@ -6,6 +6,7 @@ import { dueItems, dueCount, reviewItem, deferItem, SESSION_LIMIT } from "../../
 import { aboveStage, shownNotCorrected } from "../../shared/stage.js";
 import { districtById, districtForModule } from "../../shared/districts.js";
 import LiveStatus from "../../shared/LiveStatus.jsx";
+import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 import { toQuestion } from "./question.js";
 import { judge, reveal, announce, answered, aboveStageVerdict, ATTEMPTS } from "../../shared/locatedFeedback.js";
 import Verdict from "../../shared/Verdict.jsx";
@@ -213,14 +214,17 @@ function PiazzaHome({ progress, due, onStart, onExit }) {
 
   return (
     <Screen>
-      <BackLink label={<span lang="it">La Citt&agrave;</span>} onClick={onExit} />
+      <BackLink label="Home" onClick={onExit} />
 
       <div style={{ textAlign: "center", margin: "18px 0 22px" }}>
         <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
           The review district
         </Eyebrow>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+        <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
           {PIAZZA.name}
+          <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+            {PIAZZA.italian}
+          </ItalianSubtitle>
         </h1>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.inkSoft, margin: "10px 0 0", lineHeight: 1.55 }}>
           {PIAZZA.blurb}
@@ -270,8 +274,8 @@ function PiazzaHome({ progress, due, onStart, onExit }) {
       <div style={{ ...citySurface(), padding: "14px 16px", marginBottom: 18 }}>
         <Eyebrow style={{ color: TOKENS.inkSoft }}>Produce &mdash; don&rsquo;t recognise</Eyebrow>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink, margin: "8px 0 0", lineHeight: 1.55 }}>
-          You write the Italian rather than picking it out of a line-up &mdash; everywhere except{" "}
-          <span lang="it">Gli Articoli</span>, where the three forms <i>are</i> the question. Get one wrong and the app
+          You write the Italian rather than picking it out of a line-up &mdash; everywhere except Articles, where the
+          three forms <i>are</i> the question. Get one wrong and the app
           says <i>where</i> it went, then gives it back to you — you get {ATTEMPTS} goes before it tells you anything.
         </p>
       </div>
@@ -287,23 +291,25 @@ function PiazzaHome({ progress, due, onStart, onExit }) {
 function NothingDue({ onExit }) {
   return (
     <Screen>
-      <BackLink label={<span lang="it">La Citt&agrave;</span>} onClick={onExit} />
+      <BackLink label="Home" onClick={onExit} />
 
       <div style={{ textAlign: "center", margin: "18px 0 22px" }}>
         <Eyebrow style={{ color: TOKENS.inkSoft, letterSpacing: 3, display: "block", marginBottom: 6 }}>
           The review district
         </Eyebrow>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+        <h1 style={{ fontFamily: SERIF, fontSize: 38, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
           {PIAZZA.name}
+          <ItalianSubtitle color={TOKENS.ink} size={18} marginTop={4}>
+            {PIAZZA.italian}
+          </ItalianSubtitle>
         </h1>
       </div>
 
       <div style={{ ...citySurface(), padding: "18px 16px", marginBottom: 18 }}>
         <Eyebrow style={{ color: TOKENS.inkSoft }}>Nothing due</Eyebrow>
         <p style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink, margin: "8px 0 0", lineHeight: 1.55 }}>
-          Everything you have studied is scheduled for a later day. Answer something in{" "}
-          <span lang="it">L&rsquo;Officina</span> or <span lang="it">Il Cantiere</span> and the first ones come back
-          tomorrow.
+          Everything you have studied is scheduled for a later day. Answer something in Words or Grammar and the first
+          ones come back tomorrow.
         </p>
       </div>
 
@@ -493,7 +499,7 @@ function Round({ queue, gateFor, onGrade, onShown, onDefer, onDone, onBack }) {
           on the right as well, for the menu and theme buttons fixed over that
           corner; both have moved out of it, into the tab bar and Casa. */}
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
-        <BackLink label={<span lang="it">{PIAZZA.name}</span>} onClick={onBack} />
+        <BackLink label={PIAZZA.name} onClick={onBack} />
         <p style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1, color: TOKENS.inkSoft, margin: 0, minWidth: 0 }}>
           {unit.level.label} · {MODULE_LABEL[unit.moduleId]}
         </p>
@@ -514,8 +520,11 @@ function Round({ queue, gateFor, onGrade, onShown, onDefer, onDone, onBack }) {
       </div>
 
       <div style={{ ...citySurface(district.accent), padding: "14px 16px", marginBottom: 14 }}>
+        {/* Both names on one line: a 10px eyebrow on an item card has no
+            room for a subtitle under it. The separator sits outside the
+            marked span, because a middot is not Italian. */}
         <Eyebrow style={{ opacity: 0.85 }}>
-          <span lang="it">{district.name}</span>
+          {district.name} &middot; <span lang="it">{district.italian}</span>
         </Eyebrow>
 
         {/* Vocabulary is asked by its English gloss; the example sentence
@@ -704,13 +713,10 @@ function Summary({ results, onBack }) {
         </div>
       )}
 
-      {/* One flex child, not two: the button lays its children out with a
-          gap, so "Back to" and the name would come out two spaces apart. */}
-      <PrimaryButton onClick={onBack}>
-        <span>
-          Back to <span lang="it">{PIAZZA.name}</span>
-        </span>
-      </PrimaryButton>
+      {/* One text node, not two: the button lays its children out as flex
+          items with a gap, so `Back to {PIAZZA.name}` would come out two
+          spaces apart. */}
+      <PrimaryButton onClick={onBack}>{`Back to ${PIAZZA.name}`}</PrimaryButton>
     </Screen>
   );
 }

@@ -11,7 +11,7 @@ const QUESTION = STORY.questions[0];
 
 async function openReader(page) {
   await openCity(page);
-  await page.getByRole("button", { name: /Il Cinema/ }).click();
+  await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
   // One `Read` per story and A1 has two, so .first() takes the first story —
   // the name becomes `Read again` once a story is finished, which is why the
   // name alone cannot identify which one this is. The h2 below says.

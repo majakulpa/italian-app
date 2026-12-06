@@ -116,7 +116,7 @@ describe("La Piazza — the landing", () => {
     seedDue({ [WORD_KEY]: "learning", [DRILL_KEY]: "learning" });
     renderReview();
 
-    expect(screen.getByRole("heading", { name: "La Piazza" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Review La Piazza" })).toBeInTheDocument();
     expect(screen.getByText(DISTRICTS.find((d) => d.id === "piazza").blurb)).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.getByText("items waiting")).toBeInTheDocument();
@@ -183,7 +183,7 @@ describe("La Piazza — the landing", () => {
     seedDue({ [WORD_KEY]: "learning" });
     renderReview(() => exits.push("exit"));
 
-    await user.click(screen.getByRole("button", { name: /La Città/ }));
+    await user.click(screen.getByRole("button", { name: "Home" }));
     expect(exits).toEqual(["exit"]);
   });
 });
@@ -477,8 +477,8 @@ describe("La Piazza — a typed item", () => {
     renderReview();
     await startRound(user);
 
-    await user.click(screen.getByRole("button", { name: /La Piazza/ }));
-    expect(screen.getByRole("heading", { name: "La Piazza" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Review" }));
+    expect(screen.getByRole("heading", { name: "Review La Piazza" })).toBeInTheDocument();
   });
 });
 
@@ -520,8 +520,8 @@ describe("La Piazza — the round", () => {
     expect(screen.getByText("Worth another look")).toBeInTheDocument();
     expect(screen.getByText(drill.prompt.replace("___", drill.answer))).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Back to La Piazza/ }));
-    expect(screen.getByRole("heading", { name: "La Piazza" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Back to Review/ }));
+    expect(screen.getByRole("heading", { name: "Review La Piazza" })).toBeInTheDocument();
   });
 });
 
@@ -708,7 +708,7 @@ describe("a word from La Riserva", () => {
     await startRound(user);
 
     expect(screen.getByText(/Base vocabulary/)).toBeInTheDocument();
-    expect(screen.getByText("L'Officina")).toBeInTheDocument();
+    expect(screen.getByText("L'Officina")).toHaveAttribute("lang", "it");
     expect(screen.getByText(dire.en)).toBeInTheDocument();
     expect(screen.getByText(dire.pl)).toHaveAttribute("lang", "pl");
   });
@@ -738,7 +738,7 @@ describe("an article item in the queue", () => {
     expect(screen.getByText("Bevo ___ caffè ogni mattina.")).toBeInTheDocument();
     expect(screen.getByText(caffe.en)).toBeInTheDocument();
     expect(screen.getByText(/Articles/)).toBeInTheDocument();
-    expect(screen.getByText("L'Officina")).toBeInTheDocument();
+    expect(screen.getByText("L'Officina")).toHaveAttribute("lang", "it");
 
     for (const option of caffe.options) expect(screen.getByRole("button", { name: option === "—" ? "no article" : option })).toBeInTheDocument();
     // No box, and nothing to submit into one.
@@ -1057,7 +1057,12 @@ describe("an article item in the queue", () => {
     renderReview();
 
     expect(screen.getByText(/the three forms/)).toBeInTheDocument();
-    expect(screen.getByText("Gli Articoli")).toHaveAttribute("lang", "it");
+    // The sentence names the bench in English now — "everywhere except
+    // Articles" — so there is no Italian span left in it to mark. It is one
+    // run of English prose, which is the shape WCAG 3.1.2 asks for when no
+    // element can carry the lang.
+    expect(screen.getByText(/everywhere except Articles/)).toBeInTheDocument();
+    expect(screen.queryByText("Gli Articoli")).not.toBeInTheDocument();
   });
 });
 

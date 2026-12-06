@@ -151,6 +151,33 @@ describe("the district roster", () => {
     }
   });
 
+  // The two-name contract, and the only place it can be checked once rather
+  // than per screen: `name` is the English noun the tile leads with and
+  // `italian` is the subtitle under it. A district that lost its English
+  // name would put an Italian proper noun back in front of the lesson, which
+  // is the whole thing this layout exists to stop; one that lost its Italian
+  // name would render an empty marked span.
+  it("gives every district an English name and an Italian one", () => {
+    for (const district of DISTRICTS) {
+      expect(district.name, district.id).toMatch(/^[A-Za-z][A-Za-z ]*$/);
+      expect(district.italian, district.id).toBeTruthy();
+      expect(district.italian, district.id).not.toBe(district.name);
+    }
+  });
+
+  // And the field that must never come back. `lang: "it"` used to sit beside
+  // a bench's name, saying "this string is Italian" — a flag that can only
+  // ever be wrong once the string it describes is English, and one axe cannot
+  // check (src/a11y.test.jsx says so). The rule is positional now: `name` is
+  // never marked and `italian` always is, so there is nothing left to get out
+  // of step. This covers every station as well as every district, because
+  // benches.js and stalls.js dropped the same field.
+  it("carries no lang flag on any district or station, because position says it now", () => {
+    for (const place of [...DISTRICTS, ...STATIONS]) {
+      expect(place, place.id).not.toHaveProperty("lang");
+    }
+  });
+
   // Rule 4 of the design system: colour carries meaning, so each district
   // owns a hue from the city palette and no two share one.
   it("gives each district its own colour from the city palette", () => {

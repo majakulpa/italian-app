@@ -22,7 +22,7 @@ import LiveStatus from "./LiveStatus.jsx";
 const SANS = "'Inter', sans-serif";
 const MONO = "'IBM Plex Mono', monospace";
 
-export const WRONG_PIN = "That PIN doesn’t match. Try again, or set the key again in Casa.";
+export const WRONG_PIN = "That PIN doesn’t match. Try again, or set the key again in Profile.";
 
 export default function ScenePinPrompt({ onUnlocked, onCancel }) {
   const [pin, setPin] = useState("");
@@ -74,8 +74,8 @@ export default function ScenePinPrompt({ onUnlocked, onCancel }) {
           PIN
         </label>
         <p id={hintId} style={{ fontFamily: SANS, fontSize: 13, color: TOKENS.ink, margin: "0 0 10px", lineHeight: 1.55 }}>
-          The PIN you locked your scene-partner key with, in <span lang="it">Casa</span>. It unlocks nothing else in
-          this app, and it is asked for once each time you open it.
+          The PIN you locked your scene-partner key with, in Profile. It unlocks nothing else in this app, and it is
+          asked for once each time you open it.
         </p>
         <input
           id={`${headingId}-pin`}

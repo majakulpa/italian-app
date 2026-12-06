@@ -10,6 +10,7 @@ import ThemeToggle from "../../shared/ThemeToggle.jsx";
 import LevelRow from "./LevelRow.jsx";
 import PartnerKeyRow from "./PartnerKeyRow.jsx";
 import StadioScreen from "./StadioScreen.jsx";
+import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 
 // Casa — design screen 19, the fourth tab. What the learner has, said without
 // a streak, and the place settings live.
@@ -49,9 +50,16 @@ export default function CasaModule() {
   return (
     <div className="citta" style={{ maxWidth: 560, margin: "0 auto", padding: "48px 20px 40px" }}>
       <div style={{ textAlign: "center", marginBottom: 20 }}>
-        <p style={{ ...EYEBROW, color: TOKENS.inkSoft, letterSpacing: 3, margin: "0 0 6px" }}>Home</p>
-        <h1 lang="it" style={{ fontFamily: SERIF, fontSize: 40, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
-          Casa
+        {/* The eyebrow used to read "Home", which was the gloss on the
+            Italian heading under it. The heading is English now, and "Home"
+            is the map's own name, so the eyebrow says what this place is
+            rather than translating its name a second time. */}
+        <p style={{ ...EYEBROW, color: TOKENS.inkSoft, letterSpacing: 3, margin: "0 0 6px" }}>Where you stand</p>
+        <h1 style={{ fontFamily: SERIF, fontSize: 40, fontWeight: 600, color: TOKENS.ink, margin: 0, lineHeight: 1.05 }}>
+          Profile
+          <ItalianSubtitle color={TOKENS.ink} size={19} marginTop={4}>
+            Casa
+          </ItalianSubtitle>
         </h1>
       </div>
 
@@ -216,8 +224,8 @@ function PossoShelf({ progress }) {
       {abilities.length === 0 ? (
         <p style={{ fontFamily: SANS, fontSize: 13, margin: "8px 0 0", lineHeight: 1.55 }}>
           Nothing here yet. A <span lang="it">Posso</span> is a thing you have done, not a thing you have read: finish a
-          scene&rsquo;s task in <span lang="it">Il Mercato</span> and, if the debrief says you got there, the scene puts
-          its sentence on this shelf.
+          scene&rsquo;s task in the Speaking district and, if the debrief says you got there, the scene puts its sentence
+          on this shelf.
         </p>
       ) : (
         <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gap: 10 }}>
@@ -258,8 +266,11 @@ function StadioDoor({ progress, onOpen }) {
       }}
     >
       <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <span lang="it" style={EYEBROW}>
-          Lo Stadio
+        {/* Both names on one line: an eyebrow has no room for a subtitle
+            under it, and the separator stays outside the marked span
+            because a middot is not Italian. */}
+        <span style={EYEBROW}>
+          Your stage &middot; <span lang="it">Lo Stadio</span>
         </span>
         <span style={{ fontFamily: SANS, fontSize: 15, fontWeight: 600 }}>
           Stage {stage} · <span lang="it">{name}</span>

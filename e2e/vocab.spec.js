@@ -18,7 +18,7 @@ const GLOSS = new Map(GREETINGS.words.map((w) => [w.it, w.en]));
 
 async function openVocabBench(page) {
   await openCity(page);
-  await pressTab(page, "Officina");
+  await pressTab(page, "Words");
   // The bench is a single button wrapping the whole card
   // (OfficinaModule.jsx:75), so its name runs "0 / 120 words Vocabulary
   // Cards, quiz and listening, level by level. …" — substring, not exact.
@@ -28,7 +28,7 @@ async function openVocabBench(page) {
   // what this waits on is the list itself — and the line that says which
   // level produced it, which on a fresh account is A1.
   await expect(page.getByRole("heading", { level: 3, name: "Greetings & basics" })).toBeVisible();
-  await expect(page.getByText("A1 Principiante · change your level in Casa")).toBeVisible();
+  await expect(page.getByText("A1 Principiante · change your level in Profile")).toBeVisible();
   await expect(page.getByRole("button", { name: "A1 Principiante" })).toHaveCount(0);
 }
 

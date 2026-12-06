@@ -10,16 +10,29 @@ import { TOKENS, CITY_RULES, CITY_ACCENTS } from "./theme.js";
 // without a menu to prove it.
 //
 // `route` is what App.jsx shows for the tab: null is the map.
+//
+// ── The one surface that takes the English name alone ───────────────────
+// Everywhere else in the city a door says both names — the English noun as
+// the heading and the Italian underneath as a subtitle. The bar cannot: four
+// tabs share 375px, so each has about 85px of width, and two lines of type in
+// a 44px target is either a wrap or a truncation. Both are worse than
+// dropping the Italian here, because the Italian is still on the screen the
+// tab opens, where it has room to be read.
+//
+// So these labels are English and carry no `lang` — and a11y.test.jsx
+// asserts the absence rather than trusting it, because axe cannot tell what
+// language a string is in and would pass "Words" marked `lang="it"` in
+// silence.
 export const TABS = [
-  { id: "citta", label: "Città", route: null },
-  { id: "officina", label: "Officina", route: "officina" },
-  { id: "piazza", label: "Piazza", route: "review" },
-  { id: "casa", label: "Casa", route: "casa" },
+  { id: "citta", label: "Home", route: null },
+  { id: "officina", label: "Words", route: "officina" },
+  { id: "piazza", label: "Review", route: "review" },
+  { id: "casa", label: "Profile", route: "casa" },
 ];
 
 // Which tab a route lives under. A route that is not a tab's own root was
-// reached from the map — Il Cantiere, Il Mercato and Il Cinema open grammar,
-// conversations and stories straight off a district — so it sits under Città.
+// reached from the map — Grammar, Speaking and Reading open grammar,
+// conversations and stories straight off a district — so it sits under Home.
 export function tabFor(route) {
   return TABS.find((tab) => tab.route === route) ?? TABS[0];
 }
@@ -34,8 +47,8 @@ export const TAB_BAR_HEIGHT = 44 + 6 * 2 + CITY_RULES.border;
 // what makes the inset non-zero there).
 export const TAB_BAR_CLEARANCE = `calc(${TAB_BAR_HEIGHT}px + env(safe-area-inset-bottom))`;
 
-// Every tab is a real button with its name written on it. A locked place is
-// never a disabled tab: La Piazza with nothing due still opens, onto the
+// Every tab is a real button with its English name written on it. A locked
+// place is never a disabled tab: Review with nothing due still opens, onto the
 // landing that says what opens it — the same rule as a shut district on the
 // map, which stays focusable and states its condition.
 //
@@ -85,7 +98,7 @@ export default function TabBar({ route, onSelect }) {
                   padding: "0 4px",
                 }}
               >
-                <span lang="it">{tab.label}</span>
+                {tab.label}
               </button>
             </li>
           );

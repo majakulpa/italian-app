@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import SpeakButton from "./SpeakButton.jsx";
 import * as speech from "./speech.js";
@@ -7,6 +7,10 @@ import * as speech from "./speech.js";
 describe("SpeakButton", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("renders nothing when speech isn't supported", () => {
@@ -59,5 +63,50 @@ describe("SpeakButton", () => {
     await user.click(screen.getByRole("button", { name: 'Pronounce "ciao"' }));
 
     expect(parentClick).not.toHaveBeenCalled();
+  });
+
+  // Regression for #61. The click schedules a 400ms timer to drop the
+  // "speaking" highlight. Unmount used to leave it running, and a timer that
+  // fires after the runner has torn jsdom down throws
+  // `ReferenceError: window is not defined` from inside React — which failed
+  // a deploy of main and left the published site stale.
+  // fireEvent rather than userEvent on purpose: userEvent's own waiting is
+  // built on timers, so pairing it with fake ones deadlocks the test.
+  it("cancels its pending timer when unmounted", () => {
+    vi.spyOn(speech, "isSpeechSupported").mockReturnValue(true);
+    vi.spyOn(speech, "speakItalian").mockImplementation(() => {});
+    vi.useFakeTimers();
+
+    const { unmount } = render(<SpeakButton text="ciao" />);
+    fireEvent.click(screen.getByRole("button", { name: 'Pronounce "ciao"' }));
+
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  // The other half of that timer, and the reason it exists: the button lights
+  // up on click and settles back 400ms later. Worth an explicit test because
+  // until the cleanup above landed, this callback was only ever reached by
+  // accident — it fired after its own test had finished, against whatever
+  // environment happened to still be standing.
+  it("lights up on click and settles back after 400ms", () => {
+    vi.spyOn(speech, "isSpeechSupported").mockReturnValue(true);
+    vi.spyOn(speech, "speakItalian").mockImplementation(() => {});
+    vi.useFakeTimers();
+
+    render(<SpeakButton text="ciao" />);
+    const button = screen.getByRole("button", { name: 'Pronounce "ciao"' });
+
+    expect(button.style.opacity).toBe("0.75");
+    expect(button.style.transform).toBe("scale(1)");
+
+    fireEvent.click(button);
+    expect(button.style.opacity).toBe("1");
+    expect(button.style.transform).toBe("scale(1.15)");
+
+    act(() => vi.advanceTimersByTime(400));
+    expect(button.style.opacity).toBe("0.75");
+    expect(button.style.transform).toBe("scale(1)");
   });
 });

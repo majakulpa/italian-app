@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Volume2 } from "lucide-react";
 import { isSpeechSupported, speakItalian } from "./speech.js";
 
@@ -13,13 +13,24 @@ import { isSpeechSupported, speakItalian } from "./speech.js";
 export default function SpeakButton({ text, size = 17, color = "currentColor", style }) {
   const [speaking, setSpeaking] = useState(false);
 
+  // The 400ms timer has to be cancellable. Left running, it calls
+  // `setSpeaking` on a component that may already be gone, and under the
+  // test runner it can outlive jsdom itself: React reads `window` to pick an
+  // update priority, so a timer that fires after teardown throws
+  // `ReferenceError: window is not defined` and takes the whole run with it.
+  // That is what broke the deploy in #61 — a flake, not a failure, which is
+  // why the next cron run went green and the site stayed stale anyway.
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   if (!isSpeechSupported()) return null;
 
   const handleClick = (e) => {
     e.stopPropagation();
     speakItalian(text);
     setSpeaking(true);
-    setTimeout(() => setSpeaking(false), 400);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setSpeaking(false), 400);
   };
 
   return (

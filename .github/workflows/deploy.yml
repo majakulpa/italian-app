@@ -299,6 +299,59 @@ jobs:
               --body "$BODY"
           fi
 
+  # ── And close it again when a deploy of main succeeds ─────────────────
+  #
+  # The alert above was write-only. #61 was filed by a flaky test on
+  # 2026-11-29, main deployed green the next day and every day after, and the
+  # issue was still sitting there a fortnight later saying the site was
+  # stale — which it no longer was. That is worse than no alert: an issue
+  # that outlives its cause teaches you to stop reading the label.
+  #
+  # It is also actively harmful to the alert itself. `alert-stale-site` looks
+  # for an *open* `deploy-failure` issue and only comments on it, so a stale
+  # open issue means the next real failure gets a comment on an old thread
+  # instead of a new issue with its own notification.
+  #
+  # Same exclusions as the alert: main's deploys only, never a pull request.
+  close-stale-site-issue:
+    needs: build
+    if: needs.build.result == 'success' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Close the stale-site issue, if one is open
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          # Every open one, not just the first: the alert is idempotent but a
+          # human may have opened another by hand, and leaving one behind
+          # would keep the label red for a site that is current.
+          NUMBERS=$(gh issue list \
+            --label deploy-failure --state open \
+            --json number --jq '.[].number')
+
+          if [ -z "$NUMBERS" ]; then
+            echo "No open deploy-failure issue; nothing to close."
+            exit 0
+          fi
+
+          for N in $NUMBERS; do
+            gh issue close "$N" --reason completed --comment "$(printf '%s\n' \
+              "A deploy of \`main\` went green: the published site is now serving \`$SHA\`." \
+              "" \
+              "- Successful run: $RUN_URL" \
+              "" \
+              "Closed automatically. If the site still looks stale to you, it is a" \
+              "caching problem rather than a failed deploy.")"
+          done
+
   # Delete a preview when its pull request closes, merged or not. Previews are
   # free to make and would otherwise be kept forever by nobody in particular.
   cleanup:

@@ -37,7 +37,7 @@ const PRIMARY = {
   gap: 6,
 };
 
-function StoriesHome({ onPick, onExit, progress }) {
+function StoriesHome({ onPick, onExit, exitLabel, progress }) {
   // One level, chosen in Casa. This screen used to open on STORY_LEVELS[0]
   // and reset to A1 on every visit, because App.jsx remounts the screen on
   // every move — so a learner on B1 re-picked B1 each time they came in.
@@ -50,7 +50,7 @@ function StoriesHome({ onPick, onExit, progress }) {
           onClick={onExit}
           style={{ border: "none", background: "transparent", cursor: "pointer", color: TOKENS.inkSoft, display: "flex", alignItems: "center", gap: 6, fontFamily: "'Inter', sans-serif", fontSize: 13, padding: 0 }}
         >
-          <ArrowLeft size={16} /> All modules
+          <ArrowLeft size={16} /> {exitLabel}
         </button>
       </div>
 
@@ -467,8 +467,13 @@ function Questions({ level, story, onBack, onMarkDone }) {
   );
 }
 
-// onExit returns to the app's module menu (see src/App.jsx)
-export default function StoriesModule({ onExit }) {
+// onExit goes back to whatever opened this module, and `exitLabel` is how the
+// back link says so. Il Cinema became a hub, so the readers are opened by that
+// screen rather than by the district — and the link said "All modules", which
+// was true when the district opened it and is not true of a hub. The default is
+// kept for a caller that opens this from the module list, the same bargain
+// ConversationsModule struck when Il Mercato became one.
+export default function StoriesModule({ onExit, exitLabel = "All modules" }) {
   const [session, setSession] = useState(null);
   const [progress, setProgress] = useState(loadProgress);
 
@@ -480,7 +485,7 @@ export default function StoriesModule({ onExit }) {
   const onBack = () => setSession(null);
   const onMarkDone = (key, status) => setProgress((p) => markWord(p, key, status));
 
-  if (!session) return <StoriesHome onPick={onPick} onExit={onExit} progress={progress} />;
+  if (!session) return <StoriesHome onPick={onPick} onExit={onExit} exitLabel={exitLabel} progress={progress} />;
 
   if (session.phase === "read") {
     return (

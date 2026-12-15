@@ -38,12 +38,30 @@
 // mastered account can now reach 600 solid, for the first time. It does not
 // make the door open: reaching solid on 600 words is study, and no seeding of
 // this file does that study for anyone. So the readers still open unlocked,
-// because reading is what the district is for; the serial's own gate, should
-// it ever get built, goes inside Il Cinema behind its own lock, the way
-// L'Officina holds benches. That keeps PLAN.md's "only gate on numbers you
-// have measured" pointing the right way: the number was measured, it was
-// just measuring something else, and now the number the app can produce and
-// the number the threshold asks for are finally the same number.
+// because reading is what the district is for. That keeps PLAN.md's "only gate
+// on numbers you have measured" pointing the right way: the number was
+// measured, it was just measuring something else, and now the number the app
+// can produce and the number the threshold asks for are finally the same
+// number.
+//
+// ── What shipped, against what this comment used to predict ─────────────
+// It said the serial's gate, "should it ever get built, goes inside Il Cinema
+// behind its own lock, the way L'Officina holds benches". Half of that is what
+// happened. The hub is here: `cinema` routes at a hub screen holding two halls
+// (modules/cinema/halls.js) — the graded readers, and La Serie, the generated
+// serial whose episode 1 ships measured in data/serial.js.
+//
+// The lock is not, and that is a ruling rather than an omission. The gate the
+// serial has is shared/serialGate.js, and it is *author-side*: six arms that
+// hold an episode's prose to a committed measurement before the episode is in
+// the data file at all. It has already passed. A second, learner-side padlock
+// would have to state a threshold, and no such threshold has been measured —
+// the design's "600 solid words plus two districts finished" was measured
+// against a proxy lexicon that scores our own prose at 92.9%
+// (data/serial.test.js). Inventing one would be the third time this repo made
+// the same mistake, after the gate above that could never open and the bench
+// figures benches.js refuses to draw. So La Serie's card opens, and where a
+// padlock would have gone it states the promise the measurement does support.
 
 import { Clapperboard, Hammer, RefreshCw, Store, Wrench } from "lucide-react";
 import { moduleStats } from "./stats.js";
@@ -141,15 +159,23 @@ export const DISTRICTS = [
     id: "cinema",
     name: "Reading",
     italian: "Il Cinema",
-    route: "stories",
+    // A hub, like L'Officina and Il Mercato, and for the same reason: the
+    // district holds the graded readers and the generated serial, so it has two
+    // front doors and cannot route straight at either. Its `module` stays
+    // `stories` because that is what the tile counts — a district row can name
+    // only one module, and "N / M stories" is the larger of the two fractions
+    // and the one that has been movable since the app shipped. What the hub
+    // reaches is modules/cinema/halls.js's job to say.
+    route: "cinema",
     module: "stories",
     accent: "bubble",
     icon: Clapperboard,
     unit: "stories",
     // The blurb used to promise a story written once you had enough words,
-    // which was the serial's promise rather than this district's. What is
-    // behind the door today is ten graded readers, so it says that instead.
-    blurb: "Where you read something that was graded to meet you.",
+    // which was the serial's promise rather than this district's — and the
+    // serial is behind this door now, so the promise is no longer misplaced.
+    // It still leads with the readers, because they are what the tile counts.
+    blurb: "Where you read something written to meet you — by hand, or by the generator.",
     x: 76,
     y: 79,
   },

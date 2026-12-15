@@ -116,6 +116,24 @@ export function isStoryDone(progress, level, story) {
   return progress.words[storyKey(level, story)] === "done";
 }
 
+// Il Cinema's serial works like a story: an episode is read rather than
+// drilled, so it is `done` or it is not. Same map, "serial:" namespace, so a
+// save written before La Serie existed simply has no "serial:" keys and loads
+// unchanged.
+//
+// Keyed by the episode id alone and not by its season. The id is already the
+// thing the measurement report is named after (src/data/serial-reports/), and
+// serial.test.js pins that it is file-name-safe and unique — so putting the
+// season in the key would add a second component that cannot distinguish
+// anything the first does not.
+export function episodeKey(episode) {
+  return `serial:${episode.id}`;
+}
+
+export function isEpisodeRead(progress, episode) {
+  return progress.words[episodeKey(episode)] === "done";
+}
+
 // ── Why the key still says `mappe` ──────────────────────────────────────
 // The bench was called Le Mappe until it was renamed to Mappatura delle
 // parole: "maps" read as the city map on a home screen that is literally a

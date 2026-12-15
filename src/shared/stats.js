@@ -15,6 +15,7 @@ import { STRANDS } from "../data/articoli.js";
 import { TRAP_SETS } from "../data/falsiAmici.js";
 import { FASCE, fasciaWords } from "../data/fondamentale.js";
 import { SCENES } from "../data/scenes.js";
+import { SEASONS } from "../data/serial.js";
 import {
   wordKey,
   drillKey,
@@ -25,6 +26,7 @@ import {
   trapKey,
   riservaKey,
   sceneKey,
+  episodeKey,
 } from "./storage.js";
 
 // Le Scene's one container. See the `scenes` entry below for why there is one
@@ -75,6 +77,33 @@ export const MODULE_STATS = [
     levels: STORY_LEVELS,
     scheduled: false,
     units: (level) => level.stories.map((s) => ({ key: storyKey(level, s), item: s, group: null })),
+    doneStatus: "done",
+  },
+  {
+    id: "serial",
+    // Seasons where the other modules put the CEFR ladder, for the same reason
+    // Mappatura delle parole puts maps there and La Riserva puts fasce: an
+    // episode of the generated serial is not A1 or B2. It is written against
+    // the base 600 and held to one grammatical stage by
+    // shared/serialGate.js — "presente, passato prossimo, imperfetto" — which
+    // is a ceiling rather than a rung, and the same ceiling for every episode.
+    // levelStats() looks a container up by level id, finds none, and leaves La
+    // Serie out of every rung, which is the right answer rather than a gap.
+    levels: SEASONS,
+    // Not in the review queue, and this one is a deferral rather than a
+    // ruling. An episode's declared new words are lexical items, which is the
+    // argument that let La Riserva and the scene words in — but whether a word
+    // the *serial* declares should be banked into a Leitner box is PLAN.md
+    // roadmap item 5's open argument, and answering it means deciding what the
+    // learner was asked to do with the word. Meeting `il buio` in a sentence
+    // is not producing it, and design screen 17's harvest promises "queste 13
+    // tornano fra un giorno" — a promise nothing here can keep yet. So the
+    // reader banks nothing, and the episode itself is the unit: read, or not.
+    scheduled: false,
+    units: (season) => season.episodes.map((e) => ({ key: episodeKey(e), item: e, group: season })),
+    // `done` rather than `known`, exactly as a story and a dialogue are done:
+    // an episode is read, and there is no sense in which you could know it
+    // more or less well.
     doneStatus: "done",
   },
   {

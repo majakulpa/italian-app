@@ -174,14 +174,44 @@ describe("App", () => {
   // route to the stories module and only the switcher was. That gap was
   // called deliberate, but a door that never opens is not a gate — see
   // districts.js. The switcher is gone now, and the map is the way in.
-  it("reaches the stories module from the map", async () => {
+  //
+  // It is two doors deep since Il Cinema became the third hub: the district
+  // opens the cinema, and the cinema opens the readers. Coming back out passes
+  // through both — and the readers' back link says "Reading" rather than "All
+  // modules", because that is where it now goes.
+  it("opens the cinema from Il Cinema, and the graded readers inside it", async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(screen.getByRole("button", { name: /Reading\s+Il Cinema/ }));
+    expect(screen.getByRole("heading", { name: "Reading Il Cinema" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Graded readers/ }));
     expect(screen.getByText("Quattro pagine")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /All modules/ }));
+    await user.click(backLink("Reading"));
+    expect(screen.getByRole("heading", { name: "Reading Il Cinema" })).toBeInTheDocument();
+
+    await user.click(homeLink());
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
+  });
+
+  // The other hall, and the first screen in the app that renders
+  // src/data/serial.js — measured content that nothing drew until now.
+  it("opens La Serie inside the cinema, and reads an episode", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Reading\s+Il Cinema/ }));
+    await user.click(screen.getByRole("button", { name: /The serial\s+La Serie/ }));
+    expect(screen.getByRole("heading", { name: "The serial La Serie" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Read the episode/ }));
+    expect(screen.getByRole("heading", { level: 3, name: "Page 1 of 4" })).toBeInTheDocument();
+
+    await user.click(backLink("The serial"));
+    await user.click(backLink("Reading"));
+    await user.click(homeLink());
     expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
   });
 });
@@ -293,13 +323,19 @@ describe("every module is reachable without a menu", () => {
     await user.click(screen.getByRole("button", { name: /Speaking\s+Il Mercato/ }));
     await user.click(screen.getByRole("button", { name: stall }));
   };
+  // And Il Cinema is the third. Same shape again: off the map, then the hall.
+  const CINEMA = (hall) => async (user) => {
+    await user.click(screen.getByRole("button", { name: /Reading\s+Il Cinema/ }));
+    await user.click(screen.getByRole("button", { name: hall }));
+  };
 
   const ROUTES = {
     vocab: [OFFICINA(/Vocabulary/), () => screen.getByText("Parole in viaggio")],
     grammar: [MAP(/Grammar\s+Il Cantiere/), () => screen.getByText("Regole in tasca")],
     conversations: [MERCATO(/Dialogues\s+Dialoghi/), () => screen.getByText("Due parole")],
     scenes: [MERCATO(/Scenes\s+Le Scene/), () => screen.getByRole("heading", { name: "Scenes Le Scene" })],
-    stories: [MAP(/Reading\s+Il Cinema/), () => screen.getByText("Quattro pagine")],
+    stories: [CINEMA(/Graded readers/), () => screen.getByText("Quattro pagine")],
+    serial: [CINEMA(/The serial\s+La Serie/), () => screen.getByRole("heading", { name: "The serial La Serie" })],
     mappe: [OFFICINA(/Word patterns\s+Mappatura delle parole/), () => screen.getByRole("heading", { name: "Word patterns Mappatura delle parole" })],
     riserva: [OFFICINA(/Word list\s+La Riserva/), () => screen.getByRole("heading", { name: "Word list La Riserva" })],
     articoli: [OFFICINA(/Articles\s+Gli Articoli/), () => screen.getByRole("heading", { name: "Articles Gli Articoli" })],

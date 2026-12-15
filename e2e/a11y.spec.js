@@ -23,6 +23,9 @@ import { auditScreen } from "./a11y.js";
 test.use({ video: "retain-on-failure" });
 import { seedOneDueWord, seedTheme } from "./seed.js";
 import { LEVELS } from "../src/data/vocab.js";
+import { EPISODES } from "../src/data/serial.js";
+
+const PAGES = EPISODES[0].pages.length;
 
 const GREETINGS = LEVELS.find((l) => l.id === "A1").categories.find((c) => c.id === "greetings");
 const GLOSS = new Map(GREETINGS.words.map((w) => [w.it, w.en]));
@@ -105,9 +108,15 @@ test.describe("WCAG 2.1 AA — every screen", () => {
     await auditScreen(page, testInfo, "cantiere-drill-answered");
   });
 
-  test("Il Cinema: the story list, the reader, a revealed translation, an open gloss and the questions", async ({ page }, testInfo) => {
+  test("Il Cinema: the hub, the story list, the reader, a revealed translation, an open gloss and the questions", async ({ page }, testInfo) => {
     await openCity(page);
     await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
+    // The district is a hub now, holding the graded readers and La Serie —
+    // two cards on a flat accent fill, one of which carries the no-padlock
+    // sentence where L'Officina's shut bench carries a lock.
+    await auditScreen(page, testInfo, "cinema-hub");
+
+    await page.getByRole("button", { name: /Graded readers/ }).click();
     await auditScreen(page, testInfo, "cinema-home");
 
     await page.getByRole("button", { name: "Read", exact: true }).first().click();
@@ -125,6 +134,41 @@ test.describe("WCAG 2.1 AA — every screen", () => {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Comprehension questions" }).click();
     await auditScreen(page, testInfo, "cinema-questions");
+  });
+
+  // La Serie, the serial reader. Four states, because each paints something
+  // the others do not: the episode hub has a measured block with a meter in it,
+  // a reading page is prose with marked words whose dotted underline is the
+  // whole control boundary (SC 1.4.11), the last page adds the new-word list on
+  // a bubble fill — the one place in the app that accent is a card ground
+  // carrying three lines of text — and the open gloss is a fixed bar over all
+  // of it. The underline is the reason this screen must be audited in a
+  // browser: it is drawn in TOKENS.controlLine rather than the district's pink
+  // precisely because the pink has no text-safe variant, and only a painted
+  // page can confirm the token reached the element.
+  test("La Serie: the episode hub, a page, the last page and an open new word", async ({ page }, testInfo) => {
+    await openCity(page);
+    await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
+    await page.getByRole("button", { name: /The serial\s+La Serie/ }).click();
+    await auditScreen(page, testInfo, "serie-episodes");
+
+    await page.getByRole("button", { name: /Read the episode/ }).click();
+    await expect(page.getByRole("heading", { level: 3, name: /^Page 1 of/ })).toBeVisible();
+    await auditScreen(page, testInfo, "serie-page");
+
+    // `sala` is declared in episode 1 and spelled in its first page —
+    // src/data/serial.test.js pins that every declaration is spelled somewhere
+    // in its own prose, which is what stops this selector going quietly stale.
+    await page.getByRole("button", { name: "sala", exact: true }).first().click();
+    await expect(page.getByRole("group", { name: "New word" })).toBeVisible();
+    await auditScreen(page, testInfo, "serie-new-word");
+
+    await page.keyboard.press("Escape");
+    for (let i = 1; i < PAGES; i++) {
+      await page.getByRole("button", { name: "Next page" }).click();
+    }
+    await expect(page.getByRole("group", { name: /words this episode told you about/ })).toBeVisible();
+    await auditScreen(page, testInfo, "serie-last-page");
   });
 
   test("Mappatura: the map list, a map card, the typed drill and a located verdict", async ({ page }, testInfo) => {
@@ -376,6 +420,8 @@ test.describe("Keyboard access", () => {
   test("Escape closes the story gloss from the keyboard", async ({ page }) => {
     await openCity(page);
     await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
+    // Two doors in: Il Cinema is a hub, and the readers are one of its halls.
+    await page.getByRole("button", { name: /Graded readers/ }).click();
     await page.getByRole("button", { name: "Read", exact: true }).first().click();
 
     // Opened from the keyboard, not the mouse: a glossed word is a real

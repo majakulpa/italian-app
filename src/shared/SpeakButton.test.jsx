@@ -30,6 +30,24 @@ describe("SpeakButton", () => {
     expect(speakSpy).toHaveBeenCalledWith("ciao");
   });
 
+  // La Serie's reader plays a whole page at a time, and the default name would
+  // put four paragraphs of Italian prose into the button's accessible name —
+  // which a screen reader reads out in full before you can press it.
+  it("takes an accessible name of its own when the text is too long to be one", async () => {
+    vi.spyOn(speech, "isSpeechSupported").mockReturnValue(true);
+    const speakSpy = vi.spyOn(speech, "speakItalian").mockImplementation(() => {});
+    const user = userEvent.setup();
+    const page = "Il cinema di via Zamboni è piccolo. La porta è verde.";
+
+    render(<SpeakButton text={page} label="Read this page aloud" />);
+    // The default name is gone rather than appended to.
+    expect(screen.queryByRole("button", { name: `Pronounce "${page}"` })).toBeNull();
+
+    // And the text it speaks is still the text, not the label.
+    await user.click(screen.getByRole("button", { name: "Read this page aloud" }));
+    expect(speakSpy).toHaveBeenCalledWith(page);
+  });
+
   // A <button> with no type inside a <form> defaults to submit, and La Piazza
   // puts a speaker inside the form that holds the typed answer — so without
   // this, pronouncing the answer would submit the answer.

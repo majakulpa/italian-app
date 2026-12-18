@@ -8,6 +8,7 @@ import { lemmaKey } from "../../shared/lemma.js";
 import { tokenize, splitToken, normalize } from "../stories/gloss.js";
 import LiveStatus from "../../shared/LiveStatus.jsx";
 import SpeakButton from "../../shared/SpeakButton.jsx";
+import { isSpeechSupported } from "../../shared/speech.js";
 import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 import { TAB_BAR_CLEARANCE } from "../../shared/TabBar.jsx";
 
@@ -15,7 +16,7 @@ import { TAB_BAR_CLEARANCE } from "../../shared/TabBar.jsx";
 //
 // The content has shipped since src/data/serial.js was written and nothing
 // rendered it: 503 content words measured at 98.4% lexicon-only coverage
-// against the real 600, with its report committed beside it and a six-arm
+// against the real 600, with its report committed beside it and a seven-arm
 // release gate holding the prose to that measurement byte for byte. This is the
 // screen that reads it.
 //
@@ -593,16 +594,31 @@ function Reader({ episode, onBack, onFinish }) {
             (screen 14) and that is the right density here: the story reader
             drills a paragraph at a time, where an episode is a scene you read
             through, and page 3 alone would otherwise carry six speaker buttons
-            in a column of prose. */}
-        <p style={{ display: "flex", alignItems: "center", gap: 6, margin: "0 0 22px" }}>
-          <SpeakButton text={pageText} label="Read this page aloud" color={TOKENS.inkSoft} size={16} />
-          {/* The visible half of the button's own label, so it is hidden from
-              the accessibility tree rather than read out a second time after
-              the button that is already named it. */}
-          <Eyebrow aria-hidden="true" style={{ color: TOKENS.inkSoft, textTransform: "none", letterSpacing: 0.6, fontSize: 12 }}>
-            Read this page aloud
-          </Eyebrow>
-        </p>
+            in a column of prose.
+
+            Guarded on isSpeechSupported() the way VocabModule guards its Listen
+            button, because this is the app's only SpeakButton with a visible
+            twin. SpeakButton renders null where the Web Speech API is absent —
+            that is its documented contract, "safe to render even where speech
+            isn't supported" — and the twin is `aria-hidden`, so without the
+            guard an engine with no speech synthesis draws the words "Read this
+            page aloud" beside nothing: a visible label for a control that does
+            not exist, and invisible to the assistive tech that might otherwise
+            have explained the gap. The check is at the call site rather than
+            inside SpeakButton, because every other call site is a bare speaker
+            beside a word, where rendering null is exactly right and there is no
+            visible text to take with it. */}
+        {isSpeechSupported() && (
+          <p style={{ display: "flex", alignItems: "center", gap: 6, margin: "0 0 22px" }}>
+            <SpeakButton text={pageText} label="Read this page aloud" color={TOKENS.inkSoft} size={16} />
+            {/* The visible half of the button's own label, so it is hidden from
+                the accessibility tree rather than read out a second time after
+                the button that is already named it. */}
+            <Eyebrow aria-hidden="true" style={{ color: TOKENS.inkSoft, textTransform: "none", letterSpacing: 0.6, fontSize: 12 }}>
+              Read this page aloud
+            </Eyebrow>
+          </p>
+        )}
 
         {last && <NewWords episode={episode} />}
 

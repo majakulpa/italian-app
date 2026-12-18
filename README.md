@@ -43,7 +43,7 @@ src/
     coverage.js                  Frequency-weighted share of running Italian the learner would know, and the
                                   vocabulary bridge onto lexicon ranks (states, scheduler keys, traces)
     districts.js                 The five districts of the city map, their routes, and the locks that state their condition
-    serialGate.js                The serial's six-arm release gate — author-side, and it measures no Italian itself
+    serialGate.js                The serial's seven-arm release gate — author-side, and it measures no Italian itself
     speech.js, SpeakButton.jsx   Pronunciation playback (browser SpeechSynthesis API)
     typedAnswer.js               Accent-tolerant matching for typed answers, and the shared-prefix arithmetic behind "where it went wrong"
     locatedFeedback.js           Judges a typed answer against the one that was wanted and says *where* it went wrong
@@ -306,9 +306,12 @@ categories/dialogues/stories each, and four grammar topics.
   `il buio`). Those three are marked where the prose spells them, open both
   glosses on a tap, and are listed together once the last page is read.
 
-  Every figure on its card comes off `src/data/serial-reports/ep1.json`. There
-  is no reading-time estimate and no padlock, and both absences are decisions —
-  see roadmap item 6.
+  Every figure on its card comes off `src/data/serial-reports/ep1.json`, and
+  the gate holds it to that: arm 7 refuses an episode whose declared new words
+  do not number exactly what the checker found off-lexicon, so the count the
+  card prints cannot be a figure the author typed. There is no reading-time
+  estimate and no padlock, and both absences are decisions — see roadmap
+  item 6.
 - **Stories** — 10 short original stories (a tourist's day in Rome and a
   Sicilian fairy tale; a missed train in Naples and a love story by letter;
   murder mysteries in Venice and in the Piedmont vineyards; a public-sector
@@ -621,7 +624,9 @@ categories/dialogues/stories each, and four grammar topics.
    produced by the offline Python checker in `research/gen-experiment/` and is
    committed in `src/data/serial-reports/ep1.json`; `src/shared/serialGate.js`
    measures no Italian and only holds the prose to its own measurement, byte
-   for byte.
+   for byte — including the two figures the episode card prints, which is why
+   the gate type-checks `contentWords` it never reads and pins the declared
+   new-word count against `offLexiconLemmas`.
 
    Note the figure, because the experiment's headline **97.2% is not it**. That
    was measured against an OpenSubtitles proxy lexicon whose own README admits

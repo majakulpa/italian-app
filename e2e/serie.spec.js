@@ -70,6 +70,20 @@ test.describe("La Serie", () => {
   //    at all.
   //
   // So it is measured here, off the painted page, in both palettes.
+  //
+  // ── Why the ratio alone is not the assertion ─────────────────────────────
+  // A contrast figure is only about a border that is drawn. Delete the
+  // `borderBottom` line from SerialModule's Paragraph and the surviving
+  // `border: "none"` leaves border-colour at its initial `currentColor`, which
+  // the button sets to TOKENS.ink — so Chromium computes
+  // borderBottomColor: rgb(28, 63, 74) at ~13:1 on the paper while
+  // borderBottomWidth is 0px and borderBottomStyle is none. Measured, not
+  // reasoned: with that line deleted the whole 114-test browser suite passed,
+  // this test included, on a marked word with no affordance at all. The ratio
+  // was of a border that was not there.
+  //
+  // So the geometry is asserted beside the colour. All three have to hold:
+  // a visible style, a non-zero width, and 3:1 on the ground it is painted on.
   test("draws the marked word's underline at 3:1 against the paper it sits on", async ({ page }) => {
     await openEpisode(page);
 
@@ -88,15 +102,20 @@ test.describe("La Serie", () => {
       while (ground && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(ground).backgroundColor)) {
         ground = ground.parentElement;
       }
+      const style = getComputedStyle(el);
       return {
-        underline: hex(getComputedStyle(el).borderBottomColor),
+        underline: hex(style.borderBottomColor),
         ground: hex(getComputedStyle(ground).backgroundColor),
+        style: style.borderBottomStyle,
+        width: parseFloat(style.borderBottomWidth),
       };
     });
 
-    expect(round(contrastRatio(painted.underline, painted.ground)), JSON.stringify(painted)).toBeGreaterThanOrEqual(
-      AA_NON_TEXT,
-    );
+    const seen = JSON.stringify(painted);
+    // Drawn at all, before anything is said about its colour.
+    expect(painted.style, seen).not.toBe("none");
+    expect(painted.width, seen).toBeGreaterThan(0);
+    expect(round(contrastRatio(painted.underline, painted.ground)), seen).toBeGreaterThanOrEqual(AA_NON_TEXT);
   });
 
   test("turns pages one at a time, in both directions", async ({ page }) => {

@@ -73,7 +73,14 @@ describe("every shipped episode, as something a reader opens", () => {
   // A "parola nuova" the learner already has in the base 600 is not new, and
   // telling them it is undoes the one thing the declaration list is for. This
   // is the inverse of gate arm 3: that arm asks whether every unknown word was
-  // declared, and nothing asks whether every declared word was unknown.
+  // declared, and this one asks whether every declared word was unknown.
+  //
+  // Gate arm 7 now asks a neighbouring question and the two do not replace each
+  // other. Arm 7 compares the declarations against the *report* — the lexicon
+  // snapshot the checker ran on, named by `lexicon.sha256`. This compares them
+  // against FONDAMENTALE as it stands today. A word added to the base 600 after
+  // an episode shipped is caught here and nowhere else, which is exactly the
+  // case serialGate.js's LEXICON_FLOOR note says to re-run the pipeline for.
   it("declares only words that are genuinely outside the base vocabulary", () => {
     const alreadyKnown = EPISODES.flatMap((episode) =>
       episode.newWords.filter((word) => base.has(lemmaKey(word.it))).map((word) => word.it)

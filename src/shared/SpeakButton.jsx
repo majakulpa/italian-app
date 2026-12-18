@@ -10,7 +10,13 @@ import { isSpeechSupported, speakItalian } from "./speech.js";
 // type inside a <form> defaults to submit, and La Piazza puts a speaker
 // inside the form that holds the typed answer. Without it, pronouncing the
 // answer would submit the answer.
-export default function SpeakButton({ text, size = 17, color = "currentColor", style }) {
+// `label` overrides the accessible name. The default names the text, which is
+// right for a word or a sentence — "Pronounce «Buona sera»" is a useful thing
+// to hear. It is not right for a whole page of prose: La Serie's reader plays
+// one page at a time (modules/serial/SerialModule.jsx), and the default would
+// put four paragraphs of Italian into a button's accessible name, which a
+// screen reader reads out in full before you can press it.
+export default function SpeakButton({ text, size = 17, color = "currentColor", style, label }) {
   const [speaking, setSpeaking] = useState(false);
 
   // The 400ms timer has to be cancellable. Left running, it calls
@@ -37,7 +43,7 @@ export default function SpeakButton({ text, size = 17, color = "currentColor", s
     <button
       type="button"
       onClick={handleClick}
-      aria-label={`Pronounce "${text}"`}
+      aria-label={label ?? `Pronounce "${text}"`}
       style={{
         border: "none",
         background: "transparent",

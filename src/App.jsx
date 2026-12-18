@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { BookOpen, Grid3x3, MessageCircle, GraduationCap, Mic, ScrollText, Signpost, TriangleAlert, Type } from "lucide-react";
+import { BookOpen, Clapperboard, Grid3x3, MessageCircle, GraduationCap, Mic, ScrollText, Signpost, TriangleAlert, Type } from "lucide-react";
 import { TOKENS, FONTS_IMPORT, THEME_STYLE, CITY_STYLE } from "./shared/theme.js";
 import TabBar, { TAB_BAR_CLEARANCE } from "./shared/TabBar.jsx";
 import Dashboard from "./Dashboard.jsx";
 import ReviewModule from "./modules/review/ReviewModule.jsx";
 import GrammarModule from "./modules/grammar/GrammarModule.jsx";
-import StoriesModule from "./modules/stories/StoriesModule.jsx";
 import OfficinaModule from "./modules/officina/OfficinaModule.jsx";
 import MercatoModule from "./modules/mercato/MercatoModule.jsx";
+import CinemaModule from "./modules/cinema/CinemaModule.jsx";
 import CasaModule from "./modules/casa/CasaModule.jsx";
 import { recordCoverage } from "./shared/coverageHistory.js";
 import useThemeMode from "./shared/useThemeMode.js";
@@ -17,16 +17,19 @@ import useThemeMode from "./shared/useThemeMode.js";
 // stats.test.js checks the two agree.
 //
 // This is a registry, not a menu. The NavMenu that used to render from it is
-// gone, so nothing here decides how a module is reached: grammar and stories
-// open off their districts on the map, four are benches inside L'Officina,
-// and two — the dialogues and Le Scene — are stalls inside Il Mercato.
+// gone, so nothing here decides how a module is reached: grammar opens off its
+// district on the map, four are benches inside L'Officina, two — the dialogues
+// and Le Scene — are stalls inside Il Mercato, and two more — the graded
+// readers and La Serie — are halls inside Il Cinema.
 // App.test.jsx walks every entry to its screen through those doors, so a
 // module added here without one fails.
 //
 // Conversations left this file's routing table when Il Mercato became a hub.
 // It was the district's own route until then; now the hub renders it, the way
 // L'Officina renders the deck, so App has no branch for it and the door is
-// modules/mercato/stalls.js's to declare.
+// modules/mercato/stalls.js's to declare. Stories left it the same way when Il
+// Cinema became the third hub, and for the same reason — the readers now share
+// that district with the serial, so neither can be the district's own route.
 //
 // `name`, `lang` and `icon` here are DEAD DATA, and have been since the
 // NavMenu was deleted: nothing renders them, and every read of this array —
@@ -58,6 +61,13 @@ export const MODULES = [
   // writes: a scene's new words are banked under `scene:` keys when its
   // Ascolta phase is finished, so it has units to count and a queue to feed.
   { id: "scenes", name: "Le Scene", lang: "it", icon: Mic, ready: true },
+  // La Serie is Il Cinema's second hall, beside the graded readers, and the
+  // first thing to render src/data/serial.js. A module rather than a route
+  // because it writes: an episode read to the end is stored under a `serial:`
+  // key, so it has units to count. Its new words are deliberately NOT banked —
+  // see the `serial` entry in shared/stats.js for the argument that is still
+  // open.
+  { id: "serial", name: "La Serie", lang: "it", icon: Clapperboard, ready: true },
 ];
 
 export default function App() {
@@ -114,9 +124,9 @@ export default function App() {
             Pointing at the tab bar instead would be a sentence where a
             destination exists. */}
         {active === "mercato" && <MercatoModule onExit={home} onCasa={() => go("casa")} />}
+        {active === "cinema" && <CinemaModule onExit={home} />}
         {active === "casa" && <CasaModule />}
         {active === "grammar" && <GrammarModule onExit={home} />}
-        {active === "stories" && <StoriesModule onExit={home} />}
       </main>
       <TabBar route={active} onSelect={go} />
     </div>

@@ -43,6 +43,7 @@ src/
     coverage.js                  Frequency-weighted share of running Italian the learner would know, and the
                                   vocabulary bridge onto lexicon ranks (states, scheduler keys, traces)
     districts.js                 The five districts of the city map, their routes, and the locks that state their condition
+    serialGate.js                The serial's six-arm release gate — author-side, and it measures no Italian itself
     speech.js, SpeakButton.jsx   Pronunciation playback (browser SpeechSynthesis API)
     typedAnswer.js               Accent-tolerant matching for typed answers, and the shared-prefix arithmetic behind "where it went wrong"
     locatedFeedback.js           Judges a typed answer against the one that was wanted and says *where* it went wrong
@@ -66,12 +67,18 @@ src/
     mappe.js                     Mappatura delle parole: suffix correspondences, their two roads, their notes, their false friends and their drills
     articoli.js                  Gli Articoli: the three strands, the rules behind them, and every item's Polish anchor
     falsiAmici.js                Falsi Amici: the pairs no suffix rule generates, and the map traps it reuses rather than copies
+    serial.js                    Il Cinema's generated serial: the episodes that passed the release gate, and the seasons they sit in
+    serial-reports/              One committed measurement report per episode, and the registry the screen reads them through
   modules/
     vocab/VocabModule.jsx              Flashcards + quiz UI (done)
     grammar/GrammarModule.jsx          Lesson (explanation) + drill UI (done)
     conversations/ConversationsModule.jsx  Chat-style guided dialogues (done)
     stories/StoriesModule.jsx          Reader + word glosses + comprehension quiz (done)
-    stories/gloss.js                   Splits a paragraph into tappable glossed words
+    stories/gloss.js                   Splits a paragraph into tappable glossed words — the
+                                         serial reader's second caller
+    cinema/CinemaModule.jsx            Il Cinema's hub — the graded readers and La Serie (done)
+    cinema/halls.js                    The two halls as data, and the argument against a padlock
+    serial/SerialModule.jsx            La Serie: the episode hub, and the paged reader (done)
     mappe/MappeModule.jsx              Suffix maps: the card that teaches one, and the typed drill (done)
     mappe/feedback.js                  Judges a typed answer and says *where* it went wrong
     articoli/ArticoliModule.jsx        The article strands: the card that teaches one, and the three-way gap drill (done)
@@ -220,8 +227,8 @@ calls `bench.count(progress)` unconditionally and would need a guard.
 `districts.test.js` enforces the fork from both sides — a routed station must
 be either a module or an admitted view, and a view's route must not appear in
 `MODULE_STATS`. A station inside a hub also needs no branch in `App.jsx`: the
-hub dispatches its own, which is why `conversations` and `scenes` are absent
-from App's switch entirely.
+hub dispatches its own, which is why `conversations`, `scenes`, `stories` and
+`serial` are absent from App's switch entirely.
 
 ## CI and deploys
 
@@ -289,6 +296,19 @@ categories/dialogues/stories each, and four grammar topics.
   feedback on the register — no wrong answers, just style. Chat transcript
   builds up turn by turn; a recap at the end tallies formal vs casual picks
   and re-lists your responses. A1–B1 dialogues run three turns, B2/C1 four.
+- **La Serie** — Il Cinema's generated serial, and the second reader in the
+  district. One episode so far: "L'uomo del martedì", four pages of a girl who
+  sells cinema tickets on via Zamboni and the man who comes every Tuesday. It
+  is not graded down to a level — it is *written against* `fondamentale.js`,
+  and the committed report says what that bought: 503 content words, 98.4% of
+  them built from the base 600, zero forms outside presente / passato prossimo
+  / imperfetto, and three deliberate new words (`la sala`, `la luce`,
+  `il buio`). Those three are marked where the prose spells them, open both
+  glosses on a tap, and are listed together once the last page is read.
+
+  Every figure on its card comes off `src/data/serial-reports/ep1.json`. There
+  is no reading-time estimate and no padlock, and both absences are decisions —
+  see roadmap item 6.
 - **Stories** — 10 short original stories (a tourist's day in Rome and a
   Sicilian fairy tale; a missed train in Naples and a love story by letter;
   murder mysteries in Venice and in the Piedmont vineyards; a public-sector
@@ -459,13 +479,12 @@ categories/dialogues/stories each, and four grammar topics.
   weighting predicts, arriving from the other side: the top 300 words are
   worth about two thirds of running text (66.1%), and the second 300 add about
   seven points more. `coverage.test.js` pins it so it
-  cannot move, or fail to move, unnoticed. 600 is also the word count Il
-  Cinema's generated serial is gated on (`src/shared/districts.js`) — the
-  ceiling and that threshold now meet for the first time, which makes the
-  door unreachable-in-principle no longer, though reaching it is still study
-  nobody has done yet, not a fact about seeding. Episode 1 is written and
-  measured against exactly those 600 words; what is unbuilt is the screen that
-  reads it, not the content.
+  cannot move, or fail to move, unnoticed. 600 is also the list Il Cinema's
+  generated serial is written against: episode 1 is measured at 98.4%
+  lexicon-only coverage over exactly those entries, which is what lets it ship
+  with three declared new words rather than a glossary. That measurement is a
+  gate on the *writing* — nothing gates the learner on reaching 600 solid, and
+  `shared/districts.js` says why the padlock the design drew is not there.
 
   What is left under the cap is the honest bottleneck: 1,400 ranks have no
   word to drill. Raising it past 73.3% is a content job — accurate entries
@@ -611,8 +630,30 @@ categories/dialogues/stories each, and four grammar topics.
    The constrained-writing claim survives — it just has to be re-earned per
    episode against the list we actually teach.
 
-   What is still unbuilt is the reading screen (design screens 13–17). Nothing
-   renders `EPISODES` yet, which is why no screenshot appears with the episode.
+   **The reading screen ships now** (design screens 13–15), and with it Il
+   Cinema becomes a hub: the district holds two halls, the ten graded readers
+   and **La Serie**. The episode hub states the figures off the committed
+   report — 503 content words, 98.4% built from the base 600, three new words —
+   and no reading time, which `serial.js` refuses as unmeasurable. The reader
+   shows one page at a time, marks the three declared words where the prose
+   spells them, and opens both glosses on a tap; the last page lists all three.
+
+   **There is no padlock on it**, and that is the ruling rather than an
+   omission. The gate the serial has is author-side and has already passed; a
+   learner-side threshold would be a fresh unmeasured pacing guess of exactly
+   the kind `districts.js` and `benches.js` each refused once already — and the
+   design's own "600 solid words" was measured against a proxy lexicon that
+   scores our prose at 92.9%. Where a padlock would have gone, the card states
+   `COVERAGE_FLOOR` instead.
+
+   What the reader deliberately does **not** do is bank the episode's declared
+   words into the Leitner queue (`scheduled: false` in `shared/stats.js`).
+   Design screen 17 draws that harvest and promises the words come back in a
+   day, then three, then a week — a promise that needs item 5's argument
+   settled first, because meeting a word in a sentence is recognition and the
+   box schedules production. The end-of-episode list says what the words were
+   and claims nothing about when they return. Screens 16–17 — playing a scene
+   as a character, and the harvest — stay unbuilt for the same reason.
 7. **More scenes, and the districts behind them** — Il Mercato has three and
    all four phases work. Another scene is one object in `src/data/scenes.js`
    plus a language review; another district is a row in `districts.js` and a

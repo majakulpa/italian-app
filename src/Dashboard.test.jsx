@@ -253,8 +253,10 @@ describe("a shut district", () => {
     expect(document.activeElement).toBe(piazza);
   });
 
-  // The readers ship, so their door is open from the first visit.
-  it("leaves Il Cinema open, and lets it through to the stories", async () => {
+  // The readers ship and so does episode 1 of the serial, so the door is open
+  // from the first visit — and it opens on the hub that holds both, rather than
+  // straight onto the readers the way it did when they were the whole district.
+  it("leaves Il Cinema open, and lets it through to the hub that holds both halls", async () => {
     const user = userEvent.setup();
     const picked = [];
     render(<Dashboard onSelect={(id) => picked.push(id)} />);
@@ -262,7 +264,7 @@ describe("a shut district", () => {
     const cinema = district(/Reading\s+Il Cinema/);
     expect(cinema).not.toHaveAttribute("aria-disabled");
     await user.click(cinema);
-    expect(picked).toEqual(["stories"]);
+    expect(picked).toEqual(["cinema"]);
   });
 
   // La Piazza is the only district that can be shut, so opening it empties the

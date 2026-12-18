@@ -1,7 +1,10 @@
-// Il Cinema — the stories district: read, reveal a translation, open a gloss,
-// then the comprehension questions.
+// Il Cinema — the reading district. A hub now, holding two halls: the graded
+// readers (read, reveal a translation, open a gloss, then the comprehension
+// questions) and La Serie, the generated serial, which has its own spec in
+// ./serie.spec.js.
 //
-// Reached from the map tile ONLY, like Il Cantiere. Opens on A1.
+// Reached from the map tile ONLY — the district has no tab of its own, the way
+// Il Mercato has none. The readers open on A1.
 import { test, expect, openCity } from "./fixtures.js";
 import { STORY_LEVELS } from "../src/data/stories.js";
 
@@ -12,6 +15,7 @@ const QUESTION = STORY.questions[0];
 async function openReader(page) {
   await openCity(page);
   await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
+  await page.getByRole("button", { name: /Graded readers/ }).click();
   // One `Read` per story and A1 has two, so .first() takes the first story —
   // the name becomes `Read again` once a story is finished, which is why the
   // name alone cannot identify which one this is. The h2 below says.
@@ -20,6 +24,23 @@ async function openReader(page) {
 }
 
 test.describe("Il Cinema", () => {
+  // The hub itself: both halls on screen, and the readers' back link now
+  // naming the cinema rather than "All modules" — the same bargain Il Mercato
+  // struck with the dialogues.
+  test("holds two halls, and the readers come back to the hub", async ({ page }) => {
+    await openCity(page);
+    await page.getByRole("button", { name: /Reading\s+Il Cinema/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Reading\s+Il Cinema/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Graded readers/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /The serial\s+La Serie/ })).toBeVisible();
+
+    await page.getByRole("button", { name: /Graded readers/ }).click();
+    await expect(page.getByText("Quattro pagine")).toBeVisible();
+
+    await page.getByRole("button", { name: "Reading", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Reading\s+Il Cinema/ })).toBeVisible();
+  });
+
   test("reveals a paragraph translation", async ({ page }) => {
     await openReader(page);
 

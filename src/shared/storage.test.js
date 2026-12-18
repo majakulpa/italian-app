@@ -20,6 +20,8 @@ import {
   isTrapCaught,
   trapsCaughtCount,
   sceneKey,
+  episodeKey,
+  isEpisodeRead,
   riservaKey,
   stageEvidenceKey,
   hasStageEvidence,
@@ -306,6 +308,29 @@ describe("sceneKey", () => {
   it("reads a save written before Le Scene existed as nothing met", () => {
     saveProgress({ version: 1, words: { "A1:greetings:ciao": "known" } });
     expect(loadProgress().words[sceneKey(scene, { it: "mezzo" })]).toBeUndefined();
+    expect(loadProgress().words["A1:greetings:ciao"]).toBe("known");
+  });
+});
+
+describe("episodeKey / isEpisodeRead", () => {
+  const episode = { id: "ep1" };
+
+  it("namespaces an episode under its own id", () => {
+    expect(episodeKey(episode)).toBe("serial:ep1");
+  });
+
+  // `done`, like a story and a dialogue — an episode is read, and there is no
+  // sense in which it could be known more or less well. Anything else in the
+  // slot is not read.
+  it("counts an episode as read only once it is marked done", () => {
+    expect(isEpisodeRead({ words: {} }, episode)).toBe(false);
+    expect(isEpisodeRead({ words: { "serial:ep1": "learning" } }, episode)).toBe(false);
+    expect(isEpisodeRead({ words: { "serial:ep1": "done" } }, episode)).toBe(true);
+  });
+
+  it("reads a save written before La Serie existed as nothing read", () => {
+    saveProgress({ version: 1, words: { "A1:greetings:ciao": "known" } });
+    expect(isEpisodeRead(loadProgress(), episode)).toBe(false);
     expect(loadProgress().words["A1:greetings:ciao"]).toBe("known");
   });
 });

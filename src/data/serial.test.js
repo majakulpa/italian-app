@@ -5,6 +5,7 @@ import path from "node:path";
 import { EPISODES } from "./serial.js";
 import { FONDAMENTALE } from "./fondamentale.js";
 import { lemmaKey } from "../shared/lemma.js";
+import { tokenize, normalize } from "../modules/stories/gloss.js";
 import {
   COVERAGE_FLOOR,
   LEXICON_FLOOR,
@@ -107,6 +108,33 @@ describe("every shipped episode, as something a reader opens", () => {
         .map((p) => `${episode.id}: untrimmed or empty paragraph ${JSON.stringify(p)}`),
     ]);
     expect(bad).toEqual([]);
+  });
+
+  // The reader marks a declared word where it occurs in the prose and opens its
+  // two glosses on a tap (modules/serial/SerialModule.jsx, design screens
+  // 14–15). That marking is surface matching — the reader normalises a token
+  // the way shared/lemma.js does and looks it up — so a declaration the prose
+  // never spells in its base form would be marked nowhere at all, and the
+  // learner would be told there are three new words and shown none of them.
+  //
+  // Nothing upstream catches it. Gate arm 3 asks the other question — was every
+  // unknown word declared — and would be perfectly happy: an episode that
+  // declared a word it never used would pass, because the declared set only has
+  // to *cover* what the checker found. This is the arm pointing the other way,
+  // and it is here rather than in serialGate.js because it is a fact about the
+  // screen rather than about the measurement.
+  it("spells every declared new word somewhere in its own prose, so the reader can mark it", () => {
+    // tokenize + normalize + lemmaKey, which is exactly the reader's own
+    // pipeline rather than an imitation of it — a second normaliser here could
+    // agree with the prose while the screen disagreed, which is the one thing
+    // this check must not be able to do.
+    const unfindable = EPISODES.flatMap((episode) => {
+      const spelled = new Set(tokenize(canonicalText(episode)).map(normalize));
+      return episode.newWords
+        .filter((word) => !spelled.has(lemmaKey(word.it)))
+        .map((word) => `${episode.id}: ${word.it}`);
+    });
+    expect(unfindable).toEqual([]);
   });
 
   it("gives every episode an authored season and title", () => {

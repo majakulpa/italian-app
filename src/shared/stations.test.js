@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { STATIONS, HUBS } from "./stations.js";
 import { BENCHES } from "../modules/officina/benches.js";
 import { STALLS } from "../modules/mercato/stalls.js";
+import { HALLS } from "../modules/cinema/halls.js";
 import { DISTRICTS } from "./districts.js";
 
 // The station list's own invariants. The reachability checks that read it live
@@ -11,7 +12,7 @@ import { DISTRICTS } from "./districts.js";
 
 describe("STATIONS", () => {
   it("holds every hub's own stations and nothing else", () => {
-    expect(STATIONS).toEqual([...BENCHES, ...STALLS]);
+    expect(STATIONS).toEqual([...BENCHES, ...STALLS, ...HALLS]);
   });
 
   // Ids are used as React keys inside one hub today, and the reachability
@@ -38,7 +39,7 @@ describe("STATIONS", () => {
 
 describe("HUBS", () => {
   it("names each hub once, in the order stations first mention it", () => {
-    expect(HUBS).toEqual(["officina", "mercato"]);
+    expect(HUBS).toEqual(["officina", "mercato", "cinema"]);
   });
 
   // A hub is a district whose route is the hub itself — that is what makes it

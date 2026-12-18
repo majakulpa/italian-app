@@ -100,3 +100,18 @@ export const EPISODES = [
     ],
   },
 ];
+
+// The seasons, derived from the episodes rather than authored a second time.
+//
+// A season's identity is its own title. That looks lazy beside the slug ids
+// everything else in this repo uses, and it is deliberate: nothing keys storage
+// off a season — a finished episode is stored under its own id, by
+// shared/storage.js's episodeKey — so a slug here would be a second name for
+// the same thing, with no reader and one more way to drift. An authored title
+// also cannot collide with a CEFR level id, which is what lets the serial sit
+// in MODULE_STATS with seasons where the other modules put the ladder; La
+// Riserva's fasce and Mappatura's maps make the same argument there.
+export const SEASONS = [...new Set(EPISODES.map((episode) => episode.season))].map((id) => ({
+  id,
+  episodes: EPISODES.filter((episode) => episode.season === id),
+}));

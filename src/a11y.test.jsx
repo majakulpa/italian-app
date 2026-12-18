@@ -16,6 +16,10 @@ import OfficinaModule from "./modules/officina/OfficinaModule.jsx";
 import { BENCHES } from "./modules/officina/benches.js";
 import MercatoModule from "./modules/mercato/MercatoModule.jsx";
 import { STALLS } from "./modules/mercato/stalls.js";
+import CinemaModule from "./modules/cinema/CinemaModule.jsx";
+import { HALLS } from "./modules/cinema/halls.js";
+import SerialModule from "./modules/serial/SerialModule.jsx";
+import { EPISODES } from "./data/serial.js";
 import ScenesModule from "./modules/scene/ScenesModule.jsx";
 import { SCENES } from "./data/scenes.js";
 import { expectNoViolations } from "./test/a11y.js";
@@ -414,6 +418,71 @@ describe("L'Officina", () => {
       card.focus();
       expect(document.activeElement, bench.id).toBe(card);
     }
+  });
+});
+
+describe("Il Cinema", () => {
+  it("has an accessible cinema", async () => {
+    const { container } = render(<CinemaModule onExit={() => {}} />);
+    await expectNoViolations(container);
+  });
+
+  it("leaves neither hall out of the tab order", () => {
+    render(<CinemaModule onExit={() => {}} />);
+
+    for (const hall of HALLS) {
+      const card = screen.getByRole("button", { name: new RegExp(hall.name) });
+      card.focus();
+      expect(document.activeElement, hall.id).toBe(card);
+    }
+  });
+});
+
+// Four states, because each is a different screen: the episode hub is a card
+// with a measured block and a meter in it, a reading page is prose with marked
+// words inside it, the last page adds the new-word block on an accent fill, and
+// the open gloss is a fixed bar docked over the page.
+describe("La Serie", () => {
+  const episode = EPISODES[0];
+
+  const openEpisode = async (user) => {
+    await user.click(screen.getByRole("button", { name: /Read the episode/ }));
+  };
+  const toLastPage = async (user) => {
+    for (let i = 1; i < episode.pages.length; i++) {
+      await user.click(screen.getByRole("button", { name: /Next page/ }));
+    }
+  };
+
+  it("has an accessible episode hub", async () => {
+    const { container } = render(<SerialModule onExit={() => {}} />);
+    await expectNoViolations(container);
+  });
+
+  it("has an accessible reading page, marked words and all", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SerialModule onExit={() => {}} />);
+    await openEpisode(user);
+    await expectNoViolations(container);
+  });
+
+  it("has an accessible last page, where the new words are listed", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SerialModule onExit={() => {}} />);
+    await openEpisode(user);
+    await toLastPage(user);
+    await expectNoViolations(container);
+  });
+
+  // The bar is a labelled group docked above the tab bar, carrying a headword,
+  // two glosses in two languages and a close button — a state that exists
+  // nowhere else in the app except the story reader's own gloss.
+  it("has an accessible new-word bar", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SerialModule onExit={() => {}} />);
+    await openEpisode(user);
+    await user.click(screen.getAllByRole("button", { name: "sala" })[0]);
+    await expectNoViolations(container);
   });
 });
 
@@ -1180,6 +1249,62 @@ describe("Italian text is marked as Italian", () => {
       "falsi-amici",
     ]);
     expect(italianAncestor(screen.getByText("Qui si smontano le parole."))).not.toBeNull();
+  });
+
+  // Two hall names on one screen, one English-only and one with an Italian
+  // subtitle — so, like L'Officina, this is a place the marking can be wrong in
+  // two directions, and both are checked.
+  it("leaves the English hall names unmarked in Il Cinema, and marks the Italian one under it", () => {
+    render(<CinemaModule onExit={() => {}} />);
+
+    for (const hall of HALLS) {
+      expect(screen.getByText(hall.name).closest("[lang]"), hall.id).toBeNull();
+
+      if (hall.italian) {
+        expect(screen.getByText(hall.italian).closest("[lang]"), hall.id).toHaveAttribute("lang", "it");
+      } else {
+        // Nothing at all rather than an empty <span lang="it">, which is what a
+        // subtitle rendered unconditionally would leave behind.
+        expect(screen.getByText(hall.name).nextElementSibling, hall.id).toBeNull();
+      }
+    }
+
+    // The loop would pass vacuously if La Serie lost its Italian name, which is
+    // the regression this layout can cause.
+    expect(HALLS.filter((hall) => hall.italian).map((hall) => hall.id)).toEqual(["serial"]);
+    expect(italianAncestor(screen.getByText("Qui si legge al buio."))).not.toBeNull();
+  });
+
+  // The densest language mix outside Le Scene: Italian prose, an Italian
+  // headword carrying its article, an English gloss and a Polish one, all in
+  // one bar — and axe cannot tell what language a string is in.
+  it("marks the episode's prose, its new word and the Polish gloss in La Serie", async () => {
+    const user = userEvent.setup();
+    const episode = EPISODES[0];
+    render(<SerialModule onExit={() => {}} />);
+
+    // The episode hub: an Italian title and season, an English heading.
+    expect(italianAncestor(screen.getByRole("heading", { level: 3, name: episode.title }))).not.toBeNull();
+    expect(screen.getByText("The serial").closest("[lang]")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: /Read the episode/ }));
+
+    // The prose, paragraph by paragraph.
+    for (const paragraph of episode.pages[0]) {
+      const node = screen.getByText((_, el) => el?.tagName === "P" && el.textContent === paragraph);
+      expect(italianAncestor(node), paragraph.slice(0, 24)).not.toBeNull();
+    }
+    // The page heading is English and must not inherit the prose's marking.
+    expect(screen.getByRole("heading", { level: 3, name: /^Page 1 of/ }).closest("[lang]")).toBeNull();
+
+    await user.click(screen.getAllByRole("button", { name: "sala" })[0]);
+    const bar = within(screen.getByRole("group", { name: "New word" }));
+    expect(italianAncestor(bar.getByText(episode.newWords[0].it))).not.toBeNull();
+    // The English gloss takes the document's own language; the Polish one is
+    // marked, and the two labels naming them are English prose.
+    expect(bar.getByText(episode.newWords[0].en).closest("[lang]")).toBeNull();
+    expect(bar.getByText(episode.newWords[0].pl).closest("[lang]")).toHaveAttribute("lang", "pl");
+    expect(bar.getByText("Polish").closest("[lang]")).toBeNull();
   });
 
   it("leaves the English stall names unmarked in Il Mercato, and marks the Italian ones under them", () => {

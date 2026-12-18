@@ -307,8 +307,14 @@ describe("the declared new words", () => {
     for (const word of EP.newWords) {
       expect(block.getByText(word.it), word.it).toHaveAttribute("lang", "it");
       expect(block.getByText(word.pl), word.it).toHaveAttribute("lang", "pl");
-      expect(block.getByText(new RegExp(word.en.split(" · ")[0])), word.it).toBeInTheDocument();
+      expect(block.getByText(word.en), word.it).toBeInTheDocument();
     }
+    // Each gloss is named by its language rather than run together with the
+    // other. `la sala` glosses as "hall · screening room" in English and "sala"
+    // in Polish, and serial.js separates senses with the same " · " — so a
+    // single line would read as three English senses, the last of them Polish.
+    expect(block.getAllByText("English")).toHaveLength(EP.newWords.length);
+    expect(block.getAllByText("Polish")).toHaveLength(EP.newWords.length);
   });
 });
 

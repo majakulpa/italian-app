@@ -15,6 +15,9 @@
 import { test, expect, openCity } from "./fixtures.js";
 import { readFileSync } from "node:fs";
 import { EPISODES } from "../src/data/serial.js";
+// The repo's own contrast arithmetic, so the browser and the token checks in
+// src/shared/theme.test.js cannot hold two different opinions of 3:1.
+import { contrastRatio, round, AA_NON_TEXT } from "../src/test/contrast.js";
 
 const EP = EPISODES[0];
 // Read off disk rather than through src/data/serial-reports/reports.js. That
@@ -50,6 +53,50 @@ test.describe("La Serie", () => {
     // readers next door do show one — `story.minutes` — so a regression that
     // copied their card wholesale would land here.
     await expect(page.getByText(/\bmin\b/)).toHaveCount(0);
+  });
+
+  // ── The one thing nothing else in the suite can check ─────────────────
+  // A marked new word is body-coloured text with a dotted underline, and that
+  // underline is the whole tap affordance — so it is a control boundary and
+  // owes 3:1 (SC 1.4.11). Three gates look at it and none of them would catch
+  // it going pale:
+  //
+  //  - axe's `color-contrast` rule judges TEXT against its background. A border
+  //    colour is not text, so the WCAG sweep two files over passes either way.
+  //  - src/shared/theme.test.js holds TOKENS.controlLine at 3:1 on every
+  //    surface — but that proves the token, never that the token was applied.
+  //    Swapping it for TOKENS.line here would leave both green.
+  //  - jsdom computes no cascade, so the module's own tests cannot see a colour
+  //    at all.
+  //
+  // So it is measured here, off the painted page, in both palettes.
+  test("draws the marked word's underline at 3:1 against the paper it sits on", async ({ page }) => {
+    await openEpisode(page);
+
+    const painted = await page.getByRole("button", { name: "sala", exact: true }).first().evaluate((el) => {
+      const hex = (css) =>
+        "#" +
+        css
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map((n) => Number(n).toString(16).padStart(2, "0"))
+          .join("");
+      // The painted ground, found by walking up until something is not
+      // transparent — the app paints its background on a wrapper rather than on
+      // <body>, which is exactly the cascade jsdom does not compute.
+      let ground = el.parentElement;
+      while (ground && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(ground).backgroundColor)) {
+        ground = ground.parentElement;
+      }
+      return {
+        underline: hex(getComputedStyle(el).borderBottomColor),
+        ground: hex(getComputedStyle(ground).backgroundColor),
+      };
+    });
+
+    expect(round(contrastRatio(painted.underline, painted.ground)), JSON.stringify(painted)).toBeGreaterThanOrEqual(
+      AA_NON_TEXT,
+    );
   });
 
   test("turns pages one at a time, in both directions", async ({ page }) => {

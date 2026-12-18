@@ -257,7 +257,7 @@ function NewWordBar({ word, onClose }) {
             </span>
             <SpeakButton text={word.it} color={TOKENS.ink} size={16} />
           </p>
-          <Glosses word={word} />
+          <Glosses word={word} color={TOKENS.ink} labelColor={TOKENS.inkSoft} />
         </div>
         <button
           onClick={onClose}
@@ -280,25 +280,38 @@ function NewWordBar({ word, onClose }) {
   );
 }
 
-// Both glosses, named in words rather than with flag emoji.
+// Both glosses, each named by its language in words.
 //
+// ── Why the two are labelled rather than run together ───────────────────
+// Because `en` is itself a list. src/data/serial.js writes "hall · screening
+// room" and "the dark · darkness", separating senses with the same " · " the
+// rest of the app uses — so a line reading `hall · screening room · sala`
+// offers three English senses, the last of which is Polish. The first draft of
+// this screen did exactly that, and it is the kind of error that reads as
+// correct until the learner trusts it.
+//
+// ── Why the labels are words and not flags ──────────────────────────────
 // La Riserva's word detail labels the two rows with 🇬🇧 and 🇵🇱, aria-hidden,
 // which works there because the rows are read one after another on a screen
-// about a single word. Here they sit in a bar that opens mid-sentence, and a
-// learner who hears "hall · screening room" then "sala" with nothing saying
-// which language is which has been told the Italian word means the Polish word.
-// So the labels are text, and they are the whole word: "EN" and "PL" read as
-// letters to a screen reader.
-function Glosses({ word }) {
+// about a single word. Here they open mid-sentence, and a learner who hears
+// "hall · screening room" then "sala" with nothing saying which language is
+// which has been told the Italian word means the Polish word. "EN" and "PL"
+// would not do either: a screen reader spells them.
+//
+// The colour is an argument for the reason shared/PlaceName.jsx gives: this
+// block is drawn on the neutral card in the gloss bar and on a flat bubble fill
+// in the end-of-episode list, and exactly one text colour is allowed on the
+// second of those.
+function Glosses({ word, color, labelColor }) {
   return (
     <span style={{ display: "grid", gap: 2, marginTop: 4 }}>
       <span style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
-        <Eyebrow style={{ color: TOKENS.inkSoft, flexShrink: 0 }}>English</Eyebrow>
-        <span style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink }}>{word.en}</span>
+        <Eyebrow style={{ color: labelColor, flexShrink: 0 }}>English</Eyebrow>
+        <span style={{ fontFamily: SANS, fontSize: 14, color }}>{word.en}</span>
       </span>
       <span style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
-        <Eyebrow style={{ color: TOKENS.inkSoft, flexShrink: 0 }}>Polish</Eyebrow>
-        <span lang="pl" style={{ fontFamily: SANS, fontSize: 14, color: TOKENS.ink }}>
+        <Eyebrow style={{ color: labelColor, flexShrink: 0 }}>Polish</Eyebrow>
+        <span lang="pl" style={{ fontFamily: SANS, fontSize: 14, color }}>
           {word.pl}
         </span>
       </span>
@@ -483,13 +496,11 @@ function NewWords({ episode }) {
               </span>
               <SpeakButton text={word.it} color={CITY_ACCENTS.bubble.ink} size={15} />
             </p>
-            {/* The ink CITY_ACCENTS pairs with this fill, on both lines and at
-                full strength — the rule PlaceName.jsx states for a name and its
-                subtitle holds for any text on an accent ground. */}
-            <p style={{ fontFamily: SANS, fontSize: 14, color: CITY_ACCENTS.bubble.ink, margin: "2px 0 0" }}>
-              {word.en} ·{" "}
-              <span lang="pl">{word.pl}</span>
-            </p>
+            {/* The same labelled pair the gloss bar draws, in the ink
+                CITY_ACCENTS pairs with this fill — on every line and at full
+                strength, which is the rule PlaceName.jsx states for a name and
+                its subtitle and which holds for any text on an accent ground. */}
+            <Glosses word={word} color={CITY_ACCENTS.bubble.ink} labelColor={CITY_ACCENTS.bubble.ink} />
           </div>
         ))}
       </div>

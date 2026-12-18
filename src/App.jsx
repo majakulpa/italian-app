@@ -117,15 +117,24 @@ export default function App() {
             for the list both of them register in. */}
         {active === "review" && <ReviewModule onExit={home} />}
         {active === "officina" && <OfficinaModule onExit={home} />}
-        {/* `onCasa` is the one cross-place jump a screen is given rather than
-            left to the tab bar, and it is given for a reason: Le Scene's
-            fourth phase is waiting on a scene-partner key that is entered in
-            Casa, so Casa is the only thing a learner can do about that screen.
-            Pointing at the tab bar instead would be a sentence where a
-            destination exists. */}
+        {/* `onCasa` is a cross-place jump given to one screen for a reason:
+            Le Scene's fourth phase is waiting on a scene-partner key that is
+            entered in Casa, so Casa is the only thing a learner can do about
+            that screen. It used to be the one such jump, because the tab bar
+            carried Casa and every other screen could point at that; the bar
+            carries Home and Review now (shared/TabBar.jsx), so the route to
+            Casa is the control in the map's header — two presses from here.
+            A screen that can name the one thing to do next should still do
+            it. */}
         {active === "mercato" && <MercatoModule onExit={home} onCasa={() => go("casa")} />}
         {active === "cinema" && <CinemaModule onExit={home} />}
-        {active === "casa" && <CasaModule />}
+        {/* Casa took an onExit when it stopped being a tab. Its only door is
+            the map's header now (Dashboard.jsx), so without one it would be
+            the single screen in the app with no way back written on it — the
+            bar would still get you out, but to Home or Review rather than to
+            where you came from, and every other screen says where its back
+            arrow goes. */}
+        {active === "casa" && <CasaModule onExit={home} />}
         {active === "grammar" && <GrammarModule onExit={home} />}
       </main>
       <TabBar route={active} onSelect={go} />

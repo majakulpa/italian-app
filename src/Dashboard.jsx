@@ -25,20 +25,46 @@ export default function Dashboard({ onSelect }) {
   const shut = districts.filter((district) => district.lock);
 
   return (
-    <div className="citta" style={{ maxWidth: 560, margin: "0 auto", padding: "48px 20px 60px" }}>
+    <div className="citta" style={{ maxWidth: 560, margin: "0 auto", padding: "24px 20px 60px" }}>
       <div style={{ textAlign: "center", marginBottom: 20 }}>
-        <p
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 11,
-            letterSpacing: 3,
-            color: TOKENS.inkSoft,
-            margin: "0 0 6px",
-            textTransform: "uppercase",
-          }}
-        >
-          Italiano
-        </p>
+        {/* The wordmark keeps the middle of the screen and the door to Casa
+            sits at the right of its row.
+
+            Three columns rather than one absolutely-positioned corner button,
+            which is what this was first and what the browser pass threw out.
+            Measured at 375px: the heading is 40px Fraunces, so the word "Home"
+            runs x=130 to x=245, and this pill is 110px wide, so hung off the
+            right edge it would begin at x=245.2 — a fifth of a pixel of
+            clearance, in rows of pixels the heading also occupies, on the one
+            width this app is drawn for. At 320px the two overlap outright, by
+            27px. A row of its own cannot collide at any width.
+
+            What the three columns cost instead is harmless and only off the
+            design's width: at 320px the pill is wider than its 1fr track, so
+            the track grows and the wordmark sits 8px left of centre. At 375px
+            it is centred to the pixel, measured, and so is the heading under
+            it — "Home" runs x=130 to x=245 before this change and after it.
+
+            The row costs 26px of height, which the container gives back by
+            dropping its top padding from 48px to 24px — the same 24px the
+            three hubs use, and they have a control up there for the same
+            reason. Measured: the heading moved 6px, from y=68 to y=74. */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", marginBottom: 6 }}>
+          <p
+            style={{
+              gridColumn: 2,
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 11,
+              letterSpacing: 3,
+              color: TOKENS.inkSoft,
+              margin: 0,
+              textTransform: "uppercase",
+            }}
+          >
+            Italiano
+          </p>
+          <ProfileDoor onSelect={onSelect} />
+        </div>
         {/* English first, Italian underneath — the rule shared/districts.js
             states for every door in the city, and this is the front one. The
             subtitle sits inside the heading so the accessible name and the
@@ -65,6 +91,47 @@ export default function Dashboard({ onSelect }) {
       <CityMap districts={districts} onSelect={onSelect} />
       {shut.length > 0 && <ClosedDoors districts={shut} />}
     </div>
+  );
+}
+
+// Casa's only door. It used to be the fourth tab, and the tab bar is down to
+// Home and Review (shared/TabBar.jsx argues why), so the map's header is where
+// it went: the city is five learning districts and Casa is not a sixth, but it
+// still has to be one press from the front screen.
+//
+// Its name is written on it rather than carried by an icon and an aria-label,
+// which is the rule ThemeToggle.jsx states and the reason it is text: what a
+// sighted learner reads and what a screen reader says are the same words
+// (WCAG 2.5.3). The words themselves are borrowed — "Open Profile" is already
+// what modules/scene/SceneNoPartner.jsx calls its jump to the same screen, so
+// the app has exactly one way of saying it.
+//
+// A boundary in controlLine, not `line`: this is something to press, and
+// controlLine is the token that clears SC 1.4.11 on both grounds. `color` is
+// set explicitly rather than inherited — an unset colour is the bug CLAUDE.md
+// says already shipped once, and no arithmetic check can see it.
+function ProfileDoor({ onSelect }) {
+  return (
+    <button
+      onClick={() => onSelect("casa")}
+      style={{
+        gridColumn: 3,
+        justifySelf: "end",
+        minHeight: 44,
+        cursor: "pointer",
+        borderRadius: 12,
+        border: `2px solid ${TOKENS.controlLine}`,
+        background: "transparent",
+        color: TOKENS.inkSoft,
+        fontFamily: "'Inter', sans-serif",
+        fontSize: 13,
+        fontWeight: 600,
+        padding: "0 14px",
+        whiteSpace: "nowrap",
+      }}
+    >
+      Open Profile
+    </button>
   );
 }
 

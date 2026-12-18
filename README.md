@@ -33,7 +33,8 @@ install icon appears in the address bar.
 ```
 src/
   App.jsx                        App shell + the MODULES registry
-  Dashboard.jsx                  La Città: the coverage headline, the five districts as a map, and what each shut door is waiting on
+  Dashboard.jsx                  La Città: the coverage headline, the five districts as a map, what each shut door is
+                                  waiting on, and the one door to Casa
   shared/
     theme.js                     Colors, fonts, level accent colors — shared by all modules
     storage.js                   localStorage progress persistence (versioned + migrated), shared by all modules
@@ -52,7 +53,8 @@ src/
     useLevel.js, LevelNote.jsx   The one level the learner is on, chosen once in Casa
                                   (modules/casa/LevelRow.jsx) and read by vocab, grammar,
                                   stories and conversations — which used to ask separately
-    TabBar.jsx                   The design's bottom tab bar — Home · Words · Review · Profile — which replaced the hamburger switcher
+    TabBar.jsx                   The design's bottom tab bar — Home · Review, the two places worth a door from
+                                  anywhere — which replaced the hamburger switcher
     PlaceName.jsx                The two names every door carries: the English heading, and the Italian one under it
     stations.jsx                 Which hub a station lives in, so a district's front doors are declared rather than listed in a test
     shuffle.js, Postmark.jsx, PerforatedDivider.jsx, TopBar.jsx, SessionSummary.jsx,
@@ -809,10 +811,12 @@ Three things make that a rule rather than a style:
   order — a matcher on "Words" alone would keep passing if the Italian
   vanished, which is the one regression this layout can cause.
 
-Two surfaces take the English alone. The **tab bar** has no room for two
-lines: four tabs share 375px, and a second line in a 44px target is a wrap or
-a truncation. And a **back link** is one inline line, so it says where it
-goes — `← Words` — and leaves the Italian to the heading it lands on.
+Two surfaces take the English alone. The **tab bar** cannot afford two lines:
+they would fill the 44px target that WCAG 2.5.5 asks for, and the way out of
+that is a taller bar — which is `TAB_BAR_HEIGHT`, the figure every module pads
+itself out over and the one La Serie's docked gloss bar sits on. And a **back
+link** is one inline line, so it says where it goes — `← Words` — and leaves
+the Italian to the heading it lands on.
 
 ## Design notes
 

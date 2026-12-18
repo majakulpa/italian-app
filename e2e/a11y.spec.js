@@ -11,7 +11,7 @@
 // `landmark-one-main`, `page-has-heading-one`, `html-has-lang` and
 // `document-title`, which src/test/a11y.js has to disable on a fragment, all
 // run on all of them.
-import { test, expect, openCity, pressTab, typeAnswer } from "./fixtures.js";
+import { test, expect, openCity, pressTab, openOfficina, openProfile, typeAnswer } from "./fixtures.js";
 import { auditScreen } from "./a11y.js";
 
 // The journey specs record every run, because the owner asked to watch those.
@@ -46,7 +46,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("L'Officina hub, the vocabulary bench and both faces of a flashcard", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Words");
+    await openOfficina(page);
     await auditScreen(page, testInfo, "officina-hub");
 
     await page.getByRole("button", { name: /Vocabulary/ }).click();
@@ -62,7 +62,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("the vocabulary quiz, an answered option, and the session summary", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Words");
+    await openOfficina(page);
     await page.getByRole("button", { name: /Vocabulary/ }).click();
     await page.getByRole("button", { name: "Quiz" }).first().click();
     await auditScreen(page, testInfo, "vocab-quiz");
@@ -173,7 +173,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Mappatura: the map list, a map card, the typed drill and a located verdict", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Words");
+    await openOfficina(page);
     await page.getByRole("button", { name: /Word patterns\s+Mappatura delle parole/ }).click();
     await auditScreen(page, testInfo, "mappe-home");
 
@@ -217,7 +217,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Casa", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Profile");
+    await openProfile(page);
     await auditScreen(page, testInfo, "casa");
   });
 
@@ -240,7 +240,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Gli Articoli: the strands and a gap drill", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Words");
+    await openOfficina(page);
     await page.getByRole("button", { name: /Articles\s+Gli Articoli/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /Articles\s+Gli Articoli/ })).toBeVisible();
     await auditScreen(page, testInfo, "articoli-home");
@@ -253,7 +253,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
 
   test("Falsi Amici: the collection and both trap sets", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Words");
+    await openOfficina(page);
     await page.getByRole("button", { name: /False friends\s+Falsi Amici/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /False friends\s+Falsi Amici/ })).toBeVisible();
     // Two h2 sections — "The maps set these" and "Nothing generates these" —
@@ -277,7 +277,7 @@ test.describe("WCAG 2.1 AA — every screen", () => {
   // still hidden: un-hide it and its contents become checked nodes.
   test("La Riserva, the whole grid included", async ({ page }, testInfo) => {
     await openCity(page);
-    await pressTab(page, "Words");
+    await openOfficina(page);
     await page.getByRole("button", { name: /Word list\s+La Riserva/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /Word list\s+La Riserva/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "The ten fasce" })).toBeVisible();
@@ -324,7 +324,7 @@ test.describe("WCAG 2.1 AA — the explicit palette the Casa toggle writes", () 
 
       // One deeper screen too: the map is mostly surfaces, and the typed
       // drill is where tinted feedback, an input and prose all meet.
-      await pressTab(page, "Words");
+      await openOfficina(page);
       await page.getByRole("button", { name: /Word patterns\s+Mappatura delle parole/ }).click();
       await page.getByRole("button", { name: /-cja/ }).click();
       await page.getByRole("button", { name: "Practise the rule" }).click();
@@ -338,7 +338,7 @@ test.describe("WCAG 2.1 AA — the explicit palette the Casa toggle writes", () 
 // axe reports on markup; "can a keyboard reach this and see where it is" is a
 // behavioural question, so it gets its own tests rather than a rule.
 test.describe("Keyboard access", () => {
-  test("every district tile and all four tabs are reachable by Tab, with visible focus", async ({ page }) => {
+  test("every district tile, the Profile door and both tabs are reachable by Tab, with visible focus", async ({ page }) => {
     await openCity(page);
 
     const nav = page.getByRole("navigation", { name: "Sections" });
@@ -348,13 +348,15 @@ test.describe("Keyboard access", () => {
     // A district tile is one button wrapping the whole card, so its
     // accessible name concatenates every text node — "Words L'Officina 0 /
     // 120 words": the English noun, the Italian name under it, then the
-    // count. Two of those English nouns, Words and Review, are also tab
-    // labels, so a tile's pattern names BOTH of its names and a tab's is an
-    // exact match scoped to the nav. An earlier version of this test matched
-    // with `text.includes(name)`, so reaching the two TILES marked the two
-    // TABS as reached: it gated two of the four tabs it claimed, and those
-    // two buttons might never have been focused at all — which means their
-    // focus-visible outline was never checked either.
+    // count. One of those English nouns, Review, is also a tab label, so a
+    // tile's pattern names BOTH of its names and a tab's is an exact match
+    // scoped to the nav. An earlier version of this test matched with
+    // `text.includes(name)`, so reaching a TILE marked the matching TAB as
+    // reached: it gated tabs it claimed to check, and those buttons might
+    // never have been focused at all — which means their focus-visible
+    // outline was never checked either. It was worse then, because the bar
+    // held Words and Profile too; the shape is kept because the collision is
+    // still there for Review.
     //
     // These are element handles compared with ===, so nothing can stand in
     // for anything else. The tabs are scoped to the nav as well.
@@ -364,10 +366,13 @@ test.describe("Keyboard access", () => {
       ["tile Speaking", page.getByRole("button", { name: /Speaking\s+Il Mercato/ })],
       ["tile Reading", page.getByRole("button", { name: /Reading\s+Il Cinema/ })],
       ["tile Review", page.getByRole("button", { name: /Review\s+La Piazza/ })],
+      // Casa's door, in the map's header rather than in the bar. It replaced
+      // the Profile tab, so it has to be in this walk for the same reason that
+      // tab was: it is a control on the front screen, and nothing else here
+      // would notice it falling out of the tab order or losing its outline.
+      ["header Open Profile", page.getByRole("button", { name: "Open Profile", exact: true })],
       ["tab Home", nav.getByRole("button", { name: "Home", exact: true })],
-      ["tab Words", nav.getByRole("button", { name: "Words", exact: true })],
       ["tab Review", nav.getByRole("button", { name: "Review", exact: true })],
-      ["tab Profile", nav.getByRole("button", { name: "Profile", exact: true })],
     ];
 
     const handles = [];

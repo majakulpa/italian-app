@@ -174,10 +174,15 @@ export async function openCity(page) {
   await expect(page.getByRole("heading", { level: 1, name: /Home\s+La Città/ })).toBeVisible();
 }
 
-// Press one of the four tab-bar tabs: Home, Words, Review or Profile. The bar
-// is a <nav aria-label="Sections"> holding four plain <button>s
-// (shared/TabBar.jsx) — no tab/tablist roles, so these are buttons by role,
-// not tabs — and it is the one surface that takes the English name alone.
+// Press one of the two tab-bar tabs: Home or Review. The bar is a
+// <nav aria-label="Sections"> holding two plain <button>s (shared/TabBar.jsx)
+// — no tab/tablist roles, so these are buttons by role, not tabs — and it is
+// the one surface that takes the English name alone.
+//
+// It carried four until the navigation was cut back: Words was a second door
+// to a district already on the map, and Profile was the only door to a place
+// that is not a learning district. Those two journeys go through
+// openOfficina() and openProfile() below.
 export async function pressTab(page, name) {
   await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name }).click();
 }
@@ -189,6 +194,24 @@ export async function pressTab(page, name) {
 // string: the counts move as soon as anything is answered.
 export async function openDistrict(page, namePattern) {
   await page.getByRole("button", { name: namePattern }).click();
+}
+
+// L'Officina, from its tile on the map — which is the only door it has now
+// that the Words tab is gone. Every spec that used to press that tab comes
+// through here, which means they all walk the door a learner actually has.
+export async function openOfficina(page) {
+  await openDistrict(page, /Words\s+L'Officina/);
+}
+
+// Casa, from the control in the map's header (Dashboard.jsx). "Open Profile"
+// is the accessible name modules/scene/SceneNoPartner.jsx already uses for the
+// same jump, so the app has exactly one way of saying it.
+//
+// Unlike a tab, this door is not on every screen — it is on the map. So this
+// helper needs the map showing, and from anywhere else the way back to it is
+// the screen's own back link or pressTab(page, "Home").
+export async function openProfile(page) {
+  await page.getByRole("button", { name: "Open Profile" }).click();
 }
 
 // Type into a field the app may refocus. Awaits focus, then sends real key

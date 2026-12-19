@@ -6,7 +6,7 @@
 // every i <= 99, so every element swaps with itself. Decks, quiz questions and
 // quiz options therefore all come out in authored order — which is what makes
 // "the twelfth card ends the deck" a fact rather than a hope.
-import { test, expect, openCity, pressTab } from "./fixtures.js";
+import { test, expect, openCity, openOfficina } from "./fixtures.js";
 import { LEVELS } from "../src/data/vocab.js";
 
 // Read from the shipped data rather than transcribed into the spec, so a
@@ -18,7 +18,7 @@ const GLOSS = new Map(GREETINGS.words.map((w) => [w.it, w.en]));
 
 async function openVocabBench(page) {
   await openCity(page);
-  await pressTab(page, "Words");
+  await openOfficina(page);
   // The bench is a single button wrapping the whole card
   // (OfficinaModule.jsx:75), so its name runs "0 / 120 words Vocabulary
   // Cards, quiz and listening, level by level. …" — substring, not exact.

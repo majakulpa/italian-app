@@ -47,8 +47,10 @@ export default function CasaModule({ onExit }) {
   const [progress] = useState(loadProgress);
   const [points] = useState(loadCoverageHistory);
   // Lo Stadio opens inside Casa, the way a bench opens inside L'Officina: the
-  // design draws it under the Casa tab, so the tab stays current, and pressing
-  // it comes back here.
+  // design draws it as part of this place rather than as a screen of its own,
+  // so pressing its back link comes back here rather than going out to the
+  // map. Casa sits under the Home tab now that it has no tab of its own, and
+  // the ladder sits under Casa, so Home stays current the whole way down.
   const [stadio, setStadio] = useState(false);
 
   if (stadio) return <StadioScreen onExit={() => setStadio(false)} />;

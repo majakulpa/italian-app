@@ -22,10 +22,11 @@ describe("LevelNote", () => {
   // pronunciation rules says a different word.
   //
   // The place name used to be "Casa" and used to be marked too. It is the
-  // English "Profile" now, which is the label the map header's "Open Profile"
-  // control shows, so marking it would be the inverse bug: a `lang="it"` on an English
-  // string. Nothing automated catches that — src/a11y.test.jsx records that
-  // axe cannot see a wrong `lang` — so the assertion is spelled out.
+  // English "Profile" now — the word painted on the map header's control and
+  // on the heading that control opens onto, with the Italian a subtitle in
+  // both places — so marking it would be the inverse bug: a `lang="it"` on an
+  // English string. Nothing automated catches that — src/a11y.test.jsx records
+  // that axe cannot see a wrong `lang` — so the assertion is spelled out.
   it("marks the Italian word as Italian and leaves the English alone", () => {
     render(<LevelNote level={level} />);
 

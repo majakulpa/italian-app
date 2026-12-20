@@ -22,7 +22,10 @@
 //   newWords: [{ it: "la chiave", en: "key", pl: "klucz" }, …]
 //                              the deliberate new words. Every off-lexicon lemma
 //                              the checker found must be in here (gate arm 3),
-//                              and there is a cap (arm 4). `it` carries the
+//                              this list must number exactly as many as the
+//                              checker found (arm 7, because the card prints
+//                              its length), and there is a cap (arm 4). `it`
+//                              carries the
 //                              article when the noun is opaque, exactly as
 //                              fondamentale.js stores one — the gate normalises
 //                              with shared/lemma.js.

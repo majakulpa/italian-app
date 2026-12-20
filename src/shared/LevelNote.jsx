@@ -15,15 +15,16 @@ const MONO = "'IBM Plex Mono', monospace";
 // are others. So every screen the setting narrows states the setting's value
 // *and* its address.
 //
-// Not a link. Profile is a tab, and these modules are reached from the city
-// map and from L'Officina — none of them is handed a route to it, and the tab
-// bar is permanently on screen anyway, which is the shorter way there.
+// Not a link. These modules are reached from the city map and from
+// L'Officina, and none of them is handed a route to Profile — so this is an
+// address, not a door. It was an address when Profile was a tab permanently on
+// screen, and it still is now that the door is the control in the map's header
+// (Dashboard.jsx); what changed is the length of the walk, not whether this
+// line can shorten it.
 //
-// It names the tab by its English heading, not by "Casa". The tab bar carries
-// the English word alone (TabBar.jsx takes no subtitle — four tabs at 375px
-// have no room for two lines), so "Casa" is the one place name a learner
-// cannot read off the bar she is being sent to. An address has to match the
-// door it points at.
+// It says "Profile", not "Casa", because Profile is the word painted on the
+// control that opens it and on the heading it opens onto — the Italian name is
+// a subtitle in both places. An address has to match the door it points at.
 //
 // Drawn as one of La Città's mono line-markers rather than prose, because
 // that is what it is: the level reads as a metro line everywhere else in the

@@ -8,7 +8,7 @@
 // AT PAINT TIME. Under jsdom there is no paint, so none of that can be
 // observed: a toggle that set the attribute and changed nothing on screen
 // would pass every unit test in the repo.
-import { test, expect, openCity, pressTab } from "./fixtures.js";
+import { test, expect, openCity, pressTab, openOfficina, openProfile } from "./fixtures.js";
 
 // Read the colours the page is ACTUALLY painted, not the tokens it asks for.
 //
@@ -39,7 +39,7 @@ function painted(page) {
 test.describe("Casa", () => {
   test("opens on the settings screen", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Profile");
+    await openProfile(page);
 
     await expect(page.getByRole("heading", { level: 1, name: /Profile\s+Casa/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Settings" })).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("Casa", () => {
   // and the pill is only in Casa.
   test("the level is chosen here, once, and the choice survives a reload", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Profile");
+    await openProfile(page);
 
     const level = page.getByRole("region", { name: "Your level" });
     await expect(level.getByRole("button", { name: "A1 Principiante" })).toBeVisible();
@@ -68,7 +68,7 @@ test.describe("Casa", () => {
     // proves about its own slot, and the thing three of the four module
     // pickers could never do (App.jsx remounts the screen on every move).
     await page.reload();
-    await pressTab(page, "Profile");
+    await openProfile(page);
     await expect(
       page.getByRole("region", { name: "Your level" }).getByRole("button", { name: "B1 Intermedio" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -78,13 +78,17 @@ test.describe("Casa", () => {
   // used to ask for themselves.
   test("the level chosen here is the level the modules open on", async ({ page }) => {
     await openCity(page);
-    await pressTab(page, "Profile");
+    await openProfile(page);
     await page
       .getByRole("region", { name: "Your level" })
       .getByRole("button", { name: "B1 Intermedio" })
       .click();
 
-    await pressTab(page, "Words");
+    // Out through the bar onto the map, then in through L'Officina's tile —
+    // which is its only door now that the Words tab is gone, the same way
+    // Casa's only door is the map's header.
+    await pressTab(page, "Home");
+    await openOfficina(page);
     await page.getByRole("button", { name: /Vocabulary/ }).click();
 
     await expect(page.getByText("B1 Intermedio · change your level in Profile")).toBeVisible();
@@ -104,7 +108,7 @@ test.describe("Casa", () => {
     const secondName = startsDark ? "Switch to dark mode" : "Switch to light mode";
 
     await openCity(page);
-    await pressTab(page, "Profile");
+    await openProfile(page);
 
     // No stored preference, so useThemeMode.js:10 DELETES
     // document.documentElement.dataset.theme and the @media block governs.
@@ -150,7 +154,7 @@ test.describe("Casa", () => {
     // unrelated invariant and only passed because both headings happen to use
     // TOKENS.ink. `painted()` reads the first h1 on the page, so the screen
     // has to be the same on both sides or the test means nothing.
-    await pressTab(page, "Profile");
+    await openProfile(page);
 
     // Still no stored choice at this point, so the media query is what is
     // painting — which is the thing the explicit palette has to match.

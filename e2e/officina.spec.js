@@ -5,7 +5,7 @@
 // drills in AUTHORED order (MappeModule.jsx:406 indexes map.drills directly),
 // so item 1 is item 1 with or without the Math.random stub. Item 1 of the
 // -cja map is `rewolucja` -> `rivoluzione`.
-import { test, expect, openCity, pressTab, typeAnswer } from "./fixtures.js";
+import { test, expect, openCity, openOfficina, typeAnswer } from "./fixtures.js";
 import { MAPS } from "../src/data/mappe.js";
 
 const ZIONE = MAPS.find((m) => m.id === "zione");
@@ -13,7 +13,7 @@ const FIRST = ZIONE.drills[0];
 
 async function openDrill(page) {
   await openCity(page);
-  await pressTab(page, "Words");
+  await openOfficina(page);
   await page.getByRole("button", { name: /Word patterns\s+Mappatura delle parole/ }).click();
   // The map card is a single button wrapping the whole card
   // (MappeModule.jsx:185), so its name runs "Mappa 01 0 / 6 drilled -cja or

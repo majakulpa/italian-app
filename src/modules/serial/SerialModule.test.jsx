@@ -170,6 +170,29 @@ describe("the reader", () => {
     expect(speech.speakItalian).toHaveBeenCalledWith(EP.pages[0].join(" "));
   });
 
+  // The one SpeakButton in the app with a visible twin, so the one place where
+  // SpeakButton returning null leaves something behind. The twin is
+  // `aria-hidden` — it is the button's own name, drawn rather than read twice —
+  // so on an engine with no speech synthesis the unguarded version painted the
+  // words "Read this page aloud" next to nothing and told assistive tech
+  // nothing at all.
+  //
+  // Neither gate above this one can see it. e2e/ is Chromium only and
+  // deliberately so (playwright.config.js explains why), and every jsdom suite
+  // in the repo stubs isSpeechSupported() to true in `beforeEach`, including
+  // this file — so the no-speech branch is only reachable by saying so.
+  it("draws no label for the speaker where speech is not supported", async () => {
+    speech.isSpeechSupported.mockReturnValue(false);
+    const user = userEvent.setup();
+    const { container } = render(<SerialModule onExit={() => {}} />);
+    await openEpisode(user);
+
+    // The page itself is there — only the speaker row is gone.
+    expect(screen.getByRole("heading", { level: 3, name: `Page 1 of ${PAGES}` })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Read this page aloud" })).toBeNull();
+    expect(container.textContent).not.toMatch(/Read this page aloud/);
+  });
+
   it("goes back to the episode list without marking the episode read", async () => {
     const user = userEvent.setup();
     render(<SerialModule onExit={() => {}} />);

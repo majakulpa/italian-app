@@ -52,7 +52,7 @@
 // serial whose episode 1 ships measured in data/serial.js.
 //
 // The lock is not, and that is a ruling rather than an omission. The gate the
-// serial has is shared/serialGate.js, and it is *author-side*: six arms that
+// serial has is shared/serialGate.js, and it is *author-side*: seven arms that
 // hold an episode's prose to a committed measurement before the episode is in
 // the data file at all. It has already passed. A second, learner-side padlock
 // would have to state a threshold, and no such threshold has been measured —

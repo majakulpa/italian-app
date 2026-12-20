@@ -26,7 +26,7 @@
 // a venv existed to measure episode 1 with; nothing goes in that list that a
 // committed report cannot vouch for.
 //
-// ── The six arms ────────────────────────────────────────────────────────────
+// ── The seven arms ──────────────────────────────────────────────────────────
 // 1. a report exists for the episode, and is about that episode;
 // 2. the report's textSha256 matches the shipped text, byte for byte;
 // 3. every off-lexicon lemma the checker found is in the episode's declared new
@@ -34,12 +34,33 @@
 //    be deliberate;
 // 4. the declared new words are within the per-episode cap;
 // 5. stage flags are zero;
-// 6. lexicon-only coverage is reported, and clears the floor.
+// 6. lexicon-only coverage is reported, and clears the floor;
+// 7. the declared new words number exactly what the checker found off-lexicon.
 //
 // Arm 3 is the one the design already draws: screen 13 says "13 parole nuove"
 // and screen 14 marks "only the deliberate new words". Coverage alone is the
 // wrong shape once the headroom is this thin — and arm 4 is what stops
 // "declare everything" from gaming arm 3.
+//
+// Arm 7 is arm 3 pointing the other way, and it is here rather than in
+// data/serial.test.js because it is a statement about the *measurement*: it
+// relates the episode to its report, which is this module's whole remit, and
+// the fixture proofs next door exercise it for free. The screen is why it
+// matters. SerialModule's episode card prints `episode.newWords.length` under
+// the sentence "Measured before release, not estimated", and the README
+// promises "every figure on its card comes off src/data/serial-reports/" — but
+// that figure is authored data, and arms 3 and 4 only bound it from one side
+// (a superset of what was found, up to the cap). Declare one extra word and
+// the card reads "4 new ones it tells you about" while the report that
+// sentence appeals to says three.
+//
+// data/serial.test.js already catches the easy version of that — a declaration
+// that is in today's base 600 is rejected there. What it cannot catch is a
+// declared word that is outside the 600 and spelled in the prose and still not
+// in `offLexiconLemmas`, because the Python checker counts *content* tokens and
+// lemmatises: declare a preposition, or a form the lemmatiser folds onto a
+// known lemma, and every other arm is content. Arm 7 is the one that compares
+// the printed figure against the measured one.
 import { lemmaKey } from "./lemma.js";
 
 // The stage the serial is written in. shared/stage.js's seven-rung ladder is
@@ -93,13 +114,23 @@ export function declaredLemmas(episode) {
   return new Set(episode.newWords.map((word) => lemmaKey(word.it)));
 }
 
-// Every field arm 2–6 reads, with the type it must have. A report missing one of
-// these is a malformed report, and saying so is the difference between a gate
-// and a vacuous pass: `undefined < COVERAGE_FLOOR` is false, so an absent
-// coverage figure would sail through a naive comparison.
+// Every field an arm reads, plus every field the screen prints, with the type it
+// must have. A report missing one of these is a malformed report, and saying so
+// is the difference between a gate and a vacuous pass: `undefined <
+// COVERAGE_FLOOR` is false, so an absent coverage figure would sail through a
+// naive comparison.
+//
+// The two figures the episode card prints are both in here, and that is the
+// rule rather than an accident of which arms exist. `contentWords` is read by no
+// arm at all — nothing below compares it to anything — but SerialModule's
+// `Measured` renders it as "503 content words", so a report shipping it absent
+// or as a string would put "undefined content words" on the screen under the
+// sentence "Measured before release, not estimated". The gate validates what the
+// reader is shown, not only what the gate itself consults.
 const REQUIRED = [
   ["episodeId", (v) => typeof v === "string" && v.length > 0],
   ["textSha256", (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v)],
+  ["contentWords", (v) => typeof v === "number" && Number.isFinite(v)],
   ["lexiconOnlyCoverage", (v) => typeof v === "number" && Number.isFinite(v)],
   ["offLexiconLemmas", (v) => Array.isArray(v)],
   ["stageFlags", (v) => Array.isArray(v)],
@@ -141,6 +172,27 @@ export function gateFailures(episode, report, textSha256) {
   if (undeclared.length) {
     failures.push(
       `${episode.id}: off-lexicon lemmas that are not declared new words: ${undeclared.join(", ")}`
+    );
+  }
+  // Arm 7. Arm 3 above has already established that `declared` covers every
+  // lemma the checker found; this is the other inclusion, so the two together
+  // make the card's count the report's count. Stated as the count equality
+  // rather than as a second set difference because the count is what the screen
+  // prints: two declarations that share a lemma key — `la sala` and `sala` —
+  // are one entry in `declared` and two lines on the card.
+  //
+  // The counts carry the failure; the surplus declarations are named only when
+  // there are any. When the report found MORE than was declared, arm 3 has
+  // already named which lemmas, and repeating them here would say it twice.
+  const found = new Set(report.offLexiconLemmas);
+  const unmeasured = episode.newWords.filter((word) => !found.has(lemmaKey(word.it)));
+  if (episode.newWords.length !== report.offLexiconLemmas.length) {
+    failures.push(
+      `${episode.id}: the card would print ${episode.newWords.length} new words, the report ` +
+        `measured ${report.offLexiconLemmas.length}` +
+        (unmeasured.length
+          ? `; declared but not found off-lexicon: ${unmeasured.map((word) => word.it).join(", ")}`
+          : "")
     );
   }
   if (episode.newWords.length > NEW_WORDS_CAP) {

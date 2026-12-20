@@ -265,12 +265,20 @@ describe("when a turn does not get through", () => {
     await saveSceneKey(FAKE_KEY, PIN);
   });
 
-  it("points at Casa when the key is turned down", async () => {
+  // The whole sentence, not a fragment of it. It used to end "on the fourth
+  // tab", which was an address that stopped being true when the bar came down
+  // to Home and Review (shared/TabBar.jsx) — and a substring matcher on
+  // "in Profile" went on passing while the app told the learner to press a tab
+  // that is not there. Nothing routes from here, so this line is the only
+  // directions she gets.
+  it("points at Casa when the key is turned down, naming no tab", async () => {
     const rejected = new AuthenticationError(401, {}, "no", new Headers());
     const { user } = partner({ createClient: () => client({ replies: [rejected] }) });
 
     await say(user, "Mezzo chilo.");
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Set a working one in Profile/);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("That key was turned down. Set a working one in Profile.");
+    expect(alert).not.toHaveTextContent(/tab/i);
   });
 
   it("puts the words back in the box so the send button is the retry", async () => {

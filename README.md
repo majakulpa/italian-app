@@ -33,7 +33,8 @@ install icon appears in the address bar.
 ```
 src/
   App.jsx                        App shell + the MODULES registry
-  Dashboard.jsx                  La Città: the coverage headline, the five districts as a map, and what each shut door is waiting on
+  Dashboard.jsx                  La Città: the coverage headline, the five districts as a map, what each shut door is
+                                  waiting on, and the one door to Casa
   shared/
     theme.js                     Colors, fonts, level accent colors — shared by all modules
     storage.js                   localStorage progress persistence (versioned + migrated), shared by all modules
@@ -43,7 +44,7 @@ src/
     coverage.js                  Frequency-weighted share of running Italian the learner would know, and the
                                   vocabulary bridge onto lexicon ranks (states, scheduler keys, traces)
     districts.js                 The five districts of the city map, their routes, and the locks that state their condition
-    serialGate.js                The serial's six-arm release gate — author-side, and it measures no Italian itself
+    serialGate.js                The serial's seven-arm release gate — author-side, and it measures no Italian itself
     speech.js, SpeakButton.jsx   Pronunciation playback (browser SpeechSynthesis API)
     typedAnswer.js               Accent-tolerant matching for typed answers, and the shared-prefix arithmetic behind "where it went wrong"
     locatedFeedback.js           Judges a typed answer against the one that was wanted and says *where* it went wrong
@@ -52,7 +53,8 @@ src/
     useLevel.js, LevelNote.jsx   The one level the learner is on, chosen once in Casa
                                   (modules/casa/LevelRow.jsx) and read by vocab, grammar,
                                   stories and conversations — which used to ask separately
-    TabBar.jsx                   The design's bottom tab bar — Home · Words · Review · Profile — which replaced the hamburger switcher
+    TabBar.jsx                   The design's bottom tab bar — Home · Review, the two places worth a door from
+                                  anywhere — which replaced the hamburger switcher
     PlaceName.jsx                The two names every door carries: the English heading, and the Italian one under it
     stations.jsx                 Which hub a station lives in, so a district's front doors are declared rather than listed in a test
     shuffle.js, Postmark.jsx, PerforatedDivider.jsx, TopBar.jsx, SessionSummary.jsx,
@@ -306,9 +308,12 @@ categories/dialogues/stories each, and four grammar topics.
   `il buio`). Those three are marked where the prose spells them, open both
   glosses on a tap, and are listed together once the last page is read.
 
-  Every figure on its card comes off `src/data/serial-reports/ep1.json`. There
-  is no reading-time estimate and no padlock, and both absences are decisions —
-  see roadmap item 6.
+  Every figure on its card comes off `src/data/serial-reports/ep1.json`, and
+  the gate holds it to that: arm 7 refuses an episode whose declared new words
+  do not number exactly what the checker found off-lexicon, so the count the
+  card prints cannot be a figure the author typed. There is no reading-time
+  estimate and no padlock, and both absences are decisions — see roadmap
+  item 6.
 - **Stories** — 10 short original stories (a tourist's day in Rome and a
   Sicilian fairy tale; a missed train in Naples and a love story by letter;
   murder mysteries in Venice and in the Piedmont vineyards; a public-sector
@@ -347,7 +352,7 @@ categories/dialogues/stories each, and four grammar topics.
 
   Mappatura delle parole deliberately sits outside the Leitner queue; the reasoning is
   beside its `scheduled: false` flag in `src/shared/stats.js`. It is reached
-  from the L'Officina hub, and from the nav menu.
+  from the L'Officina hub.
 - **Gli Articoli** — the permanent strand, and L'Officina's third workbench.
   The one part of Italian where *neither* of the learner's languages helps:
   Polish has no articles at all, and English has them and drops them in
@@ -621,7 +626,9 @@ categories/dialogues/stories each, and four grammar topics.
    produced by the offline Python checker in `research/gen-experiment/` and is
    committed in `src/data/serial-reports/ep1.json`; `src/shared/serialGate.js`
    measures no Italian and only holds the prose to its own measurement, byte
-   for byte.
+   for byte — including the two figures the episode card prints, which is why
+   the gate type-checks `contentWords` it never reads and pins the declared
+   new-word count against `offLexiconLemmas`.
 
    Note the figure, because the experiment's headline **97.2% is not it**. That
    was measured against an OpenSubtitles proxy lexicon whose own README admits
@@ -666,9 +673,9 @@ The target is WCAG 2.1 Level AA, checked two ways because no single tool
 covers it:
 
 - **Structure** — `src/a11y.test.jsx` runs axe-core (WCAG 2.1 A + AA rule
-  set) over every screen the app can be in: the dashboard, the open nav menu,
-  each module's home, lesson, drill/quiz and summary, the story reader with a
-  gloss open, and a review session. `src/test/a11y.js` is the runner; a
+  set) over every screen the app can be in: the dashboard, the tab bar over a
+  module, each module's home, lesson, drill/quiz and summary, the story reader
+  with a gloss open, and a review session. `src/test/a11y.js` is the runner; a
   failure prints the rule, the offending markup and axe's own fix advice.
 - **Colour** — jsdom has no paint, so axe can only ever report contrast as
   "incomplete". `src/shared/theme.test.js` narrows that gap arithmetically:
@@ -804,10 +811,12 @@ Three things make that a rule rather than a style:
   order — a matcher on "Words" alone would keep passing if the Italian
   vanished, which is the one regression this layout can cause.
 
-Two surfaces take the English alone. The **tab bar** has no room for two
-lines: four tabs share 375px, and a second line in a 44px target is a wrap or
-a truncation. And a **back link** is one inline line, so it says where it
-goes — `← Words` — and leaves the Italian to the heading it lands on.
+Two surfaces take the English alone. The **tab bar** cannot afford two lines:
+they would fill the 44px target that WCAG 2.5.5 asks for, and the way out of
+that is a taller bar — which is `TAB_BAR_HEIGHT`, the figure every module pads
+itself out over and the one La Serie's docked gloss bar sits on. And a **back
+link** is one inline line, so it says where it goes — `← Words` — and leaves
+the Italian to the heading it lands on.
 
 ## Design notes
 

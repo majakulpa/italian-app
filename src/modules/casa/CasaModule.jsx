@@ -1,5 +1,5 @@
 import React, { useId, useState } from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight } from "lucide-react";
 import { TOKENS, CITY_ACCENTS, citySurface } from "../../shared/theme.js";
 import { loadProgress, loadCoverageHistory, todayISO, demonstratedAbilities } from "../../shared/storage.js";
 import { coverage } from "../../shared/coverage.js";
@@ -12,12 +12,18 @@ import PartnerKeyRow from "./PartnerKeyRow.jsx";
 import StadioScreen from "./StadioScreen.jsx";
 import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 
-// Casa — design screen 19, the fourth tab. What the learner has, said without
-// a streak, and the place settings live.
+// Casa — design screen 19. What the learner has, said without a streak, and
+// the place settings live.
 //
 // A route rather than a MODULES entry, like L'Officina and La Piazza: it has
-// no content and no progress of its own. It is a tab's front screen, so it has
-// no way back to offer and takes no onExit — the tab bar is the way out.
+// no content and no progress of its own.
+//
+// It was the fourth tab until the bar came down to Home and Review
+// (shared/TabBar.jsx argues why), and being a tab is what let it ship with no
+// onExit: the bar was the way out. Its door is the map's header now
+// (Dashboard.jsx), so it takes an onExit and draws the same back link every
+// other screen draws. A screen whose only way back is a bar that lands
+// somewhere else is a screen that does not say where it came from.
 //
 // ── What the design draws here and this screen does not ─────────────────
 // Each for the same reason as the figures L'Officina's benches refused:
@@ -37,19 +43,43 @@ import { ItalianSubtitle } from "../../shared/PlaceName.jsx";
 // The figure is a count of scenes whose debrief said the goal was met — 0 for
 // most saves — rather than the design's drawn 23, and PossoShelf says what it
 // is when there are none.
-export default function CasaModule() {
+export default function CasaModule({ onExit }) {
   const [progress] = useState(loadProgress);
   const [points] = useState(loadCoverageHistory);
   // Lo Stadio opens inside Casa, the way a bench opens inside L'Officina: the
-  // design draws it under the Casa tab, so the tab stays current, and pressing
-  // it comes back here.
+  // design draws it as part of this place rather than as a screen of its own,
+  // so pressing its back link comes back here rather than going out to the
+  // map. Casa sits under the Home tab now that it has no tab of its own, and
+  // the ladder sits under Casa, so Home stays current the whole way down.
   const [stadio, setStadio] = useState(false);
 
   if (stadio) return <StadioScreen onExit={() => setStadio(false)} />;
 
   return (
-    <div className="citta" style={{ maxWidth: 560, margin: "0 auto", padding: "48px 20px 40px" }}>
-      <div style={{ textAlign: "center", marginBottom: 20 }}>
+    <div className="citta" style={{ maxWidth: 560, margin: "0 auto", padding: "24px 20px 40px" }}>
+      {/* The hubs' back link, to the hubs' own measurements: 24px of top
+          padding above it instead of 48, and the heading block starting 18px
+          under it. "Home" because that is where it goes — the map, whose own
+          header holds this screen's only door. */}
+      <button
+        onClick={onExit}
+        style={{
+          border: "none",
+          background: "transparent",
+          cursor: "pointer",
+          color: TOKENS.inkSoft,
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          fontFamily: SANS,
+          fontSize: 13,
+          padding: "6px 6px 6px 0",
+        }}
+      >
+        <ArrowLeft size={16} aria-hidden="true" /> Home
+      </button>
+
+      <div style={{ textAlign: "center", margin: "18px 0 20px" }}>
         {/* The eyebrow used to read "Home", which was the gloss on the
             Italian heading under it. The heading is English now, and "Home"
             is the map's own name, so the eyebrow says what this place is

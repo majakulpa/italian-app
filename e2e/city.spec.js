@@ -1,5 +1,5 @@
 // La Città — the map, its five districts, and the one shut door.
-import { test, expect, openCity, pressTab } from "./fixtures.js";
+import { test, expect, openCity, pressTab, openOfficina, openProfile } from "./fixtures.js";
 
 // A district tile is a SINGLE button wrapping the whole card
 // (Dashboard.jsx:224), so its accessible name concatenates every text node
@@ -68,8 +68,9 @@ test.describe("La Città", () => {
   });
 
   // Route -> current tab, from shared/TabBar.jsx. Home is current on the map
-  // AND on grammar, stories and mercato, because those are districts of the
-  // city rather than places of their own.
+  // AND on L'Officina, grammar, stories and mercato, because those are
+  // districts of the city rather than places of their own — and on Casa,
+  // which is reached from the map's own header.
   test("the tab bar marks the current section, and Il Cantiere keeps Home current", async ({ page }) => {
     await openCity(page);
 
@@ -90,8 +91,11 @@ test.describe("La Città", () => {
       "page",
     );
 
-    await pressTab(page, "Words");
-    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Words" })).toHaveAttribute(
+    // Review is the only tab left that is a place of its own, so it is the
+    // only one that can take aria-current off Home. This used to press Words,
+    // which was a second door to a district that is on the map.
+    await pressTab(page, "Review");
+    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Review" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -101,14 +105,48 @@ test.describe("La Città", () => {
     );
   });
 
+  // The two doors that came off the bar, walked as a learner now has to walk
+  // them — and both keep Home current, because both are inside the city.
+  test("L'Officina and Casa are reached from the map, and keep Home current", async ({ page }) => {
+    await openCity(page);
+
+    const nav = page.getByRole("navigation", { name: "Sections" });
+    await expect(nav.getByRole("button", { name: "Words" })).toHaveCount(0);
+    await expect(nav.getByRole("button", { name: "Profile" })).toHaveCount(0);
+
+    await openOfficina(page);
+    await expect(page.getByRole("heading", { level: 1, name: /Words\s+L'Officina/ })).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Home" }),
+    ).toHaveAttribute("aria-current", "page");
+
+    await pressTab(page, "Home");
+    await openProfile(page);
+    await expect(page.getByRole("heading", { level: 1, name: /Profile\s+Casa/ })).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Home" }),
+    ).toHaveAttribute("aria-current", "page");
+
+    // Casa's own back link, which it had none of while it was a tab. Scoped to
+    // <main> because the bar's first tab says "Home" as well — they go to the
+    // same place, which is why Casa could borrow the word.
+    await page.locator("main").getByRole("button", { name: "Home" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Home\s+La Città/ })).toBeVisible();
+  });
+
   // The tab bar is never disabled, including the tab onto the district whose
   // map tile is locked: La Piazza's own screen states the empty state, which
   // is a different thing from a door with nothing behind it. See piazza.spec.js.
+  //
+  // And it is TWO tabs, written out: the bar used to list Home, Words, Review
+  // and Profile, two of which were second doors to places the map already
+  // opened. Asserting the exact labels is what makes this able to fail.
   test("every tab is reachable even when La Piazza's tile is locked", async ({ page }) => {
     await openCity(page);
 
     const nav = page.getByRole("navigation", { name: "Sections" });
-    for (const label of ["Home", "Words", "Review", "Profile"]) {
+    await expect(nav.getByRole("button")).toHaveText(["Home", "Review"]);
+    for (const label of ["Home", "Review"]) {
       await expect(nav.getByRole("button", { name: label })).toBeEnabled();
     }
   });

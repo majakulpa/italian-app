@@ -26,9 +26,10 @@ beforeEach(() => {
 const inMain = () => within(document.querySelector("main"));
 
 // A back link carries a district's English name alone — "Home", "Words",
-// "Review" — and three of those are also tab labels, with the bar on screen
-// at the same time. So a back link is always resolved inside `main`, which
-// holds everything except the bar.
+// "Review" — and two of those, Home and Review, are also tab labels, with the
+// bar on screen at the same time. So a back link is always resolved inside
+// `main`, which holds everything except the bar. Casa's back link is one of
+// the "Home" ones, which is the whole reason this scoping exists.
 const backLink = (name) => inMain().getByRole("button", { name });
 const homeLink = () => backLink("Home");
 
@@ -169,6 +170,24 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Profile Casa" })).toBeInTheDocument();
   });
 
+  // Casa's door and Casa's way back, both of which were the tab bar's job
+  // until the bar came down to Home and Review (shared/TabBar.jsx argues
+  // why). The door is the control in the map's header and the way back is the
+  // same left-arrow link every other screen draws — which Casa could not have
+  // while it was a tab, because a tab's front screen has nowhere to go back
+  // to.
+  it("opens Casa from the map's header and comes back to the map", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "Open Profile" }));
+    expect(screen.getByRole("heading", { name: "Profile Casa" })).toBeInTheDocument();
+
+    await user.click(homeLink());
+    expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open Profile" })).toBeInTheDocument();
+  });
+
   // This used to assert the opposite: Il Cinema was shut on a fresh account
   // and could not be opened with the content that ships, so the map was not a
   // route to the stories module and only the switcher was. That gap was
@@ -221,10 +240,17 @@ describe("the tab bar", () => {
   const tab = (label) => within(bar()).getByRole("button", { name: label });
   const currentTabs = () => within(bar()).getAllByRole("button").filter((b) => b.getAttribute("aria-current") === "page");
 
-  it("is a labelled landmark of real, named buttons, with the map as the current page", () => {
+  // TWO tabs, written out rather than derived. A comparison against TABS
+  // alone passes whatever TABS happens to say, including the four it said
+  // before: Words was a second door to a district that is on the map, and
+  // Profile was the only door to a place that is not a learning district at
+  // all. The derived check stays beside the literal one so the registry and
+  // the painted bar cannot drift apart.
+  it("is a labelled landmark of two real, named buttons, with the map as the current page", () => {
     render(<App />);
 
-    expect(within(bar()).getAllByRole("button").map((b) => b.textContent)).toEqual(TABS.map((t) => t.label));
+    expect(within(bar()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Home", "Review"]);
+    expect(TABS.map((t) => t.label)).toEqual(["Home", "Review"]);
     expect(currentTabs()).toEqual([tab("Home")]);
   });
 
@@ -232,9 +258,9 @@ describe("the tab bar", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(tab("Words"));
-    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
-    expect(currentTabs()).toEqual([tab("Words")]);
+    await user.click(tab("Review"));
+    expect(screen.getByRole("heading", { name: "Review La Piazza" })).toBeInTheDocument();
+    expect(currentTabs()).toEqual([tab("Review")]);
 
     await user.click(tab("Home"));
     expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
@@ -249,6 +275,19 @@ describe("the tab bar", () => {
 
     await user.click(screen.getByRole("button", { name: /Grammar\s+Il Cantiere/ }));
     expect(screen.getByText("Regole in tasca")).toBeInTheDocument();
+    expect(currentTabs()).toEqual([tab("Home")]);
+  });
+
+  // Casa is the one place reached from the map's HEADER rather than from the
+  // map, and it is still inside the city, so Home stays current there as
+  // well. This is tabFor()'s fallthrough: "casa" is no tab's route now, so it
+  // lands on TABS[0] exactly as "officina", "mercato" and "cinema" do.
+  it("keeps Home current in Casa, which is reached from the map's header", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "Open Profile" }));
+    expect(screen.getByRole("heading", { name: "Profile Casa" })).toBeInTheDocument();
     expect(currentTabs()).toEqual([tab("Home")]);
   });
 
@@ -270,27 +309,35 @@ describe("the tab bar", () => {
   });
 
   // Mid-session the bar stays, and a tab leaves the session. Pressing the tab
-  // you are already under goes back to its front screen — the hub keeps
-  // which bench is open in its own state, so without a remount it would stay
-  // in the deck.
+  // you are already under goes back to its front screen — the screen keeps
+  // where it is in its own state, so without App.jsx's remount on every move
+  // (the `visit` key) it would stay mid-round.
+  //
+  // Written against La Piazza now. It used to press Words twice, and could
+  // not survive that tab coming off: pressing Home from inside L'Officina
+  // unmounts the hub outright, which proves nothing about the remount, so the
+  // only tab left that can be pressed while already under it is Review. A due
+  // word has to be seeded to get a round at all.
   it("stays on screen mid-session, and a tab press leaves the session", async () => {
     const user = userEvent.setup();
+    const level = LEVELS.find((l) => l.id === "A1");
+    const key = wordKey(level, level.categories[0], level.categories[0].words[0]);
+    localStorage.setItem("italiano:progress:v1", JSON.stringify({ words: { [key]: "learning" }, schedule: {} }));
     render(<App />);
 
-    await user.click(tab("Words"));
-    await user.click(screen.getByRole("button", { name: /Vocabulary/ }));
-    await user.click(screen.getAllByRole("button", { name: "Cards" })[0]);
-    expect(screen.getByText("Tap to reveal translation")).toBeInTheDocument();
+    await user.click(tab("Review"));
+    await user.click(screen.getByRole("button", { name: /Start the round/ }));
+    expect(screen.getByText("A1 · Vocabulary")).toBeInTheDocument();
     expect(bar()).toBeInTheDocument();
 
-    await user.click(tab("Words"));
-    expect(screen.getByRole("heading", { name: "Words L'Officina" })).toBeInTheDocument();
+    await user.click(tab("Review"));
+    expect(screen.getByRole("heading", { name: "Review La Piazza" })).toBeInTheDocument();
+    expect(screen.queryByText("A1 · Vocabulary")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Vocabulary/ }));
-    await user.click(screen.getAllByRole("button", { name: "Cards" })[0]);
+    await user.click(screen.getByRole("button", { name: /Start the round/ }));
     await user.click(tab("Home"));
     expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
-    expect(screen.queryByText("Tap to reveal translation")).not.toBeInTheDocument();
+    expect(screen.queryByText("A1 · Vocabulary")).not.toBeInTheDocument();
   });
 
   // Focus stays where the press was. The bar is never unmounted by a tab
@@ -299,8 +346,8 @@ describe("the tab bar", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(tab("Words"));
-    expect(tab("Words")).toHaveFocus();
+    await user.click(tab("Review"));
+    expect(tab("Review")).toHaveFocus();
   });
 });
 
@@ -309,16 +356,18 @@ describe("the tab bar", () => {
 // the tab bar and the doors on the screens behind it, with no menu anywhere.
 // A module added to MODULES without a way in fails the first assertion.
 describe("every module is reachable without a menu", () => {
+  // All three hubs are reached the same way now — off the map, then the
+  // station inside. L'Officina used to be the exception, opened from a tab
+  // that was a second door to a district already on the map; that tab is gone
+  // (shared/TabBar.jsx), so its benches are two doors in like everything else.
   const OFFICINA = (bench) => async (user) => {
-    await user.click(within(screen.getByRole("navigation", { name: "Sections" })).getByRole("button", { name: "Words" }));
+    await user.click(screen.getByRole("button", { name: /Words\s+L'Officina/ }));
     await user.click(screen.getByRole("button", { name: bench }));
   };
   const MAP = (district) => async (user) => {
     await user.click(screen.getByRole("button", { name: district }));
   };
-  // Il Mercato is the second hub, so its stalls are two doors in, the way
-  // L'Officina's benches are. It is reached off the map rather than off a tab,
-  // because the market has no tab of its own.
+  // Il Mercato is the second hub, so its stalls are two doors in.
   const MERCATO = (stall) => async (user) => {
     await user.click(screen.getByRole("button", { name: /Speaking\s+Il Mercato/ }));
     await user.click(screen.getByRole("button", { name: stall }));

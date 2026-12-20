@@ -111,10 +111,14 @@ describe("the app shell", () => {
   // The tab bar replaced the navigation menu, and the state worth scanning is
   // the one the menu used to cover: a module open underneath it, with a tab
   // other than the first marked current.
+  //
+  // Reached off the map since the bar came down to Home and Review
+  // (shared/TabBar.jsx) — the Words tab was a second door to L'Officina's own
+  // tile and came off. Review is the tab marked current here.
   it("has an accessible tab bar over a module, with a tab other than the map current", async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Words" }));
+    await user.click(screen.getByRole("button", { name: /Words\s+L'Officina/ }));
     await user.click(screen.getByRole("button", { name: /Vocabulary/ }));
     await expectNoViolations(container, { fragment: false });
   });
@@ -124,7 +128,7 @@ describe("the app shell", () => {
   it("has an accessible Casa before the curve exists, settings and all", async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("button", { name: "Open Profile" }));
     await expectNoViolations(container, { fragment: false });
   });
 
@@ -135,7 +139,7 @@ describe("the app shell", () => {
     ]);
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("button", { name: "Open Profile" }));
     expect(screen.getByRole("img", { name: /^Coverage from/ })).toBeInTheDocument();
     await expectNoViolations(container, { fragment: false });
   });
@@ -150,7 +154,7 @@ describe("the app shell", () => {
     await saveSceneKey(FAKE_KEY, "4821");
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("button", { name: "Open Profile" }));
     expect(screen.getByRole("button", { name: "Remove the key" })).toBeInTheDocument();
     await expectNoViolations(container, { fragment: false });
   });
@@ -164,7 +168,7 @@ describe("the app shell", () => {
     saveProgress({ words: Object.fromEntries(stageOne.slice(0, 4).map((key) => [`stage-evidence:${key}`, "produced"])), schedule: {} });
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("button", { name: "Open Profile" }));
     await user.click(screen.getByRole("button", { name: /Lo Stadio/ }));
     expect(screen.getByText("You are here · 0 of 4 items")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Perché vedi/ })).toBeInTheDocument();
@@ -175,23 +179,28 @@ describe("the app shell", () => {
     }
   });
 
-  // This used to assert the opposite — that each of the four tab labels
-  // carried lang="it" — and it was right to, because they were Italian. The
-  // bar takes the English noun alone now (shared/TabBar.jsx argues why: four
-  // tabs cannot each carry two lines at 375px), so what has to be checked is
-  // the absence. A label left marked `lang="it"` would have a screen reader
-  // read "Words" with Italian phonetics, and the note at the end of this file
-  // records that axe cannot tell what language a string is in — so nothing
-  // else in the repo would notice.
+  // This used to assert the opposite — that each of the tab labels carried
+  // lang="it" — and it was right to, because they were Italian. The bar takes
+  // the English noun alone now (shared/TabBar.jsx argues why), so what has to
+  // be checked is the absence. A label left marked `lang="it"` would have a
+  // screen reader read "Review" with Italian phonetics, and the note at the
+  // end of this file records that axe cannot tell what language a string is
+  // in — so nothing else in the repo would notice.
+  //
+  // Two labels, not four: Words and Profile came off the bar. "Open Profile",
+  // the control in the map's header that replaced the Profile tab, is checked
+  // with them — it is English, it is on the same screen, and it is new.
   it("leaves the English tab labels unmarked, and marks only the Italian half of Casa's heading", async () => {
     const user = userEvent.setup();
     render(<App />);
     const bar = screen.getByRole("navigation", { name: "Sections" });
-    for (const label of ["Home", "Words", "Review", "Profile"]) {
+    expect(within(bar).getAllByRole("button").map((b) => b.textContent)).toEqual(["Home", "Review"]);
+    for (const label of ["Home", "Review"]) {
       expect(within(bar).getByText(label).closest("[lang]"), label).toBeNull();
     }
+    expect(screen.getByText("Open Profile").closest("[lang]")).toBeNull();
 
-    await user.click(within(bar).getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("button", { name: "Open Profile" }));
     const heading = screen.getByRole("heading", { level: 1, name: "Profile Casa" });
     expect(heading).not.toHaveAttribute("lang");
     expect(within(heading).getByText("Casa")).toHaveAttribute("lang", "it");
@@ -1146,9 +1155,9 @@ describe("Italian text is marked as Italian", () => {
     render(<App />);
 
     for (const { name, italian } of DISTRICTS) {
-      // The English noun turns up on the tile, in the tab bar for two of
-      // them, and in the shut-door note for a locked one. None may be
-      // marked Italian.
+      // The English noun turns up on the tile, in the tab bar for one of
+      // them — Review, the only district that still has a tab — and in the
+      // shut-door note for a locked one. None may be marked Italian.
       for (const label of screen.getAllByText(name)) {
         expect(italianAncestor(label), name).toBeNull();
       }

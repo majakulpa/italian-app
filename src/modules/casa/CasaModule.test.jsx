@@ -23,19 +23,39 @@ const coverageCard = () => screen.getByRole("region", { name: "Coverage" });
 const longDate = (iso) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
+// Casa's one door: the control in the map's header (Dashboard.jsx). It was
+// the fourth tab until the bar came down to Home and Review, so every journey
+// in this file comes through the map now.
+const profileDoor = () => screen.getByRole("button", { name: "Open Profile" });
+
 async function openCasa() {
   const user = userEvent.setup();
   const utils = render(<App />);
-  await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
+  await user.click(profileDoor());
   return { user, ...utils };
 }
 
 describe("Casa", () => {
-  it("opens from its tab, which becomes the current page", async () => {
+  // The door is on the map and the bar has no Casa tab to go current, so what
+  // holds instead is that Home stays current: Casa is reached from inside the
+  // city, which is the tabFor() fallthrough every district already takes.
+  it("opens from the control in the map's header, with Home still current", async () => {
     await openCasa();
 
     expect(screen.getByRole("heading", { level: 1, name: "Profile Casa" })).toBeInTheDocument();
-    expect(within(tabBar()).getByRole("button", { name: "Profile" })).toHaveAttribute("aria-current", "page");
+    expect(within(tabBar()).queryByRole("button", { name: /Profile/ })).toBeNull();
+    expect(within(tabBar()).getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  });
+
+  // And the way back, which Casa had none of while it was a tab. The back link
+  // is resolved inside `main` because the bar's first tab is called "Home"
+  // too — they go to the same place, which is the point.
+  it("comes back to the map from its own back link", async () => {
+    const { user } = await openCasa();
+
+    await user.click(within(document.querySelector("main")).getByRole("button", { name: "Home" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Home La Città" })).toBeInTheDocument();
+    expect(profileDoor()).toBeInTheDocument();
   });
 
   // PLAN.md's three rules for the percentage: labelled as a share of running
@@ -102,7 +122,7 @@ describe("Casa", () => {
     render(<App />);
 
     const { pct } = knowing(12);
-    await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
+    await user.click(profileDoor());
 
     expect(
       within(coverageCard()).getByRole("img", { name: `Coverage from 0% on 1 Jan 2020 to ${pct}% on ${longDate(todayISO())}` }),
@@ -133,7 +153,7 @@ describe("Casa", () => {
     render(<App />);
     expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
 
-    await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
+    await user.click(profileDoor());
     const settings = screen.getByRole("region", { name: "Settings" });
     expect(within(settings).getByRole("button", { name: /Switch to (dark|light) mode/ })).toBeInTheDocument();
   });
@@ -145,7 +165,7 @@ describe("Casa", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(within(tabBar()).getByRole("button", { name: "Profile" }));
+    await user.click(profileDoor());
     const settings = screen.getByRole("region", { name: "Settings" });
     const level = within(settings).getByRole("region", { name: "Your level" });
 

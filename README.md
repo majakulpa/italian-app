@@ -352,7 +352,7 @@ categories/dialogues/stories each, and four grammar topics.
 
   Mappatura delle parole deliberately sits outside the Leitner queue; the reasoning is
   beside its `scheduled: false` flag in `src/shared/stats.js`. It is reached
-  from the L'Officina hub, and from the nav menu.
+  from the L'Officina hub.
 - **Gli Articoli** — the permanent strand, and L'Officina's third workbench.
   The one part of Italian where *neither* of the learner's languages helps:
   Polish has no articles at all, and English has them and drops them in
@@ -673,9 +673,9 @@ The target is WCAG 2.1 Level AA, checked two ways because no single tool
 covers it:
 
 - **Structure** — `src/a11y.test.jsx` runs axe-core (WCAG 2.1 A + AA rule
-  set) over every screen the app can be in: the dashboard, the open nav menu,
-  each module's home, lesson, drill/quiz and summary, the story reader with a
-  gloss open, and a review session. `src/test/a11y.js` is the runner; a
+  set) over every screen the app can be in: the dashboard, the tab bar over a
+  module, each module's home, lesson, drill/quiz and summary, the story reader
+  with a gloss open, and a review session. `src/test/a11y.js` is the runner; a
   failure prints the rule, the offending markup and axe's own fix advice.
 - **Colour** — jsdom has no paint, so axe can only ever report contrast as
   "incomplete". `src/shared/theme.test.js` narrows that gap arithmetically:

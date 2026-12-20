@@ -813,8 +813,9 @@ Three things make that a rule rather than a style:
 
 Two surfaces take the English alone. The **tab bar** cannot afford two lines:
 they would fill the 44px target that WCAG 2.5.5 asks for, and the way out of
-that is a taller bar — which is `TAB_BAR_HEIGHT`, the figure every module pads
-itself out over and the one La Serie's docked gloss bar sits on. And a **back
+that is a taller bar — which is `TAB_BAR_HEIGHT`, the figure `<main>` pads
+itself out over (once, in `App.jsx`) and the one the docked gloss bars of La Serie
+and Le Storie sit on. And a **back
 link** is one inline line, so it says where it goes — `← Words` — and leaves
 the Italian to the heading it lands on.
 

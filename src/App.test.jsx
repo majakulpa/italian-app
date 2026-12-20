@@ -40,8 +40,8 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
 
     // Both names, in order, on every tile. A district matched on its
-    // English noun alone would also match its tab, and — worse — would keep
-    // passing with the Italian subtitle deleted.
+    // English noun alone would keep passing with the Italian subtitle deleted
+    // (and, for Review, would also match its tab).
     for (const { name, italian } of DISTRICTS) {
       expect(screen.getByRole("button", { name: new RegExp(`${name}\\s+${italian}`) }), name).toBeInTheDocument();
     }
@@ -146,8 +146,8 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Home La Città" })).toBeInTheDocument();
   });
 
-  // The one cross-place jump a screen is given rather than left to the tab
-  // bar. Le Scene's fourth phase is waiting on a scene-partner key that is
+  // The one cross-place jump a screen is given rather than left to the map's
+  // header control. Le Scene's fourth phase is waiting on a scene-partner key that is
   // entered in Casa, so Casa is the only thing a learner can do about that
   // screen — and the walk is the whole chain, four doors deep, because that is
   // the only way to prove the prop is wired all the way down.

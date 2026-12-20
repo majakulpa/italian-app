@@ -66,8 +66,8 @@ function seedSolid(key) {
 
 // A tile is one button wrapping the whole card, so its accessible name is
 // its English noun, its Italian name and its count, in that order. Callers
-// pass a pattern naming both names: matching on "Words" alone would also
-// match the Words tab, and would keep passing with the subtitle deleted.
+// pass a pattern naming both names: matching on "Words" alone would keep
+// passing with the subtitle deleted.
 const district = (pattern) => screen.getByRole("button", { name: pattern });
 
 beforeEach(() => {

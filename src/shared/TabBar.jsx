@@ -40,8 +40,9 @@ import { TOKENS, CITY_RULES, CITY_ACCENTS } from "./theme.js";
 // anyway, because width was never the binding constraint — height was. Two
 // lines of type inside a 44px target fill it, leaving a chip with no air in it
 // and nothing left to read as a pressable edge; and the way out of that is a
-// taller bar, which is not free. TAB_BAR_HEIGHT below is what every module
-// pads itself out over and what SerialModule.jsx's docked gloss bar sits on,
+// taller bar, which is not free. TAB_BAR_HEIGHT below is what <main> pads
+// itself out over (App.jsx, once) and what the docked gloss bars of
+// SerialModule.jsx and StoriesModule.jsx sit on,
 // so growing it to fit a subtitle moves furniture on thirteen screens to put
 // a second copy of a word on two of them. The Italian is still on the screen
 // each tab opens, where it has room to be read.
@@ -80,8 +81,8 @@ export const TAB_BAR_CLEARANCE = `calc(${TAB_BAR_HEIGHT}px + env(safe-area-inset
 // each at 375px and 269px at the 560px cap, which is wider than anything else
 // in the app bar a full-width primary button: the bar stops being a bar and
 // becomes a two-way switch, and the current tab's filled chip runs nearly to
-// the screen edge. So the pills keep chip proportions (120px, a target half
-// again the 44px minimum) and the bar centres them.
+// the screen edge. So the pills keep chip proportions (120px, a target 2.7 times
+// the 44px minimum) and the bar centres them.
 //
 // Nothing here touches TAB_BAR_HEIGHT: the 44px target and the 6px of padding
 // above and below it are unchanged, which is the point — see the clearance

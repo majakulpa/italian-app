@@ -408,7 +408,11 @@ describe("the debrief", () => {
       createClient: () => client({ debrief: new AuthenticationError(401, {}, "no", new Headers()) }),
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/set a working key in Profile/);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "That key was turned down before the debrief could be written. The conversation still happened — set a working key in Profile and the next scene will have one.",
+    );
+    expect(alert).not.toHaveTextContent(/tab/i);
   });
 
   // The effect that asks for the debrief spends real money, and StrictMode

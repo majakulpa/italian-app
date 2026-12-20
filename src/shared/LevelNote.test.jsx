@@ -21,9 +21,9 @@ describe("LevelNote", () => {
   // around it is not — a screen reader reading "Intermedio" with English
   // pronunciation rules says a different word.
   //
-  // The tab name used to be "Casa" and used to be marked too. It is the
-  // English "Profile" now, which is the heading the tab bar actually shows,
-  // so marking it would be the inverse bug: a `lang="it"` on an English
+  // The place name used to be "Casa" and used to be marked too. It is the
+  // English "Profile" now, which is the label the map header's "Open Profile"
+  // control shows, so marking it would be the inverse bug: a `lang="it"` on an English
   // string. Nothing automated catches that — src/a11y.test.jsx records that
   // axe cannot see a wrong `lang` — so the assertion is spelled out.
   it("marks the Italian word as Italian and leaves the English alone", () => {
@@ -46,8 +46,8 @@ describe("LevelNote", () => {
     expect(marker.style.color).not.toBe(LEVEL_ACCENTS.B1.accent);
   });
 
-  // It is a statement, not a control: Profile is a tab, and none of the four
-  // module home screens is handed a route there.
+  // It is a statement, not a control: Profile is reached from the map's
+  // header, and none of the four module home screens is handed a route there.
   it("offers nothing to press", () => {
     render(<LevelNote level={level} />);
     expect(screen.queryAllByRole("button")).toHaveLength(0);

@@ -42,7 +42,7 @@ export default function LevelNote({ level }) {
         fontWeight: 600,
         // 0.6, not the 1.2-1.6 the city's other mono eyebrows use: at 1.2 the
         // whole line is 335px, which is exactly the content width at 375px,
-        // so it wrapped and left the tab name alone on a second line. It
+        // so it wrapped and left the place name alone on a second line. It
         // still wraps on a narrower phone, and that is fine — what it must
         // not do is wrap on the viewport the design is drawn for. "Profile"
         // is three characters longer than the "Casa" this said first, so the

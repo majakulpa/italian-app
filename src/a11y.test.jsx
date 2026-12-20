@@ -249,8 +249,8 @@ describe("the city map", () => {
   it("leaves no district out of the tab order, open or shut", () => {
     render(<App />);
 
-    // Both names, because two of the English nouns — Words and Review — are
-    // also tab labels, so the English half alone resolves to two buttons.
+    // Both names, because one of the English nouns — Review — is also a tab
+    // label, so the English half alone resolves to two buttons there.
     for (const { name, italian } of DISTRICTS) {
       const tile = screen.getByRole("button", { name: new RegExp(`${name}\\s+${italian}`) });
       tile.focus();
